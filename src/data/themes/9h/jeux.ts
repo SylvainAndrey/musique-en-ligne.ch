@@ -23,7 +23,7 @@ const theme: ThemeContent = {
       number: 1,
       title: 'Interstellar : Day One - Hans Zimmer. Arr : Sylvain Andrey',
       instructions:
-        'Choisis ta voix (glockenspiel, xylophones, piano ou guitare basse) et touche la bonne touche au bon moment pour jouer le morceau en rythme.',
+        'Choisis ta voix (l’un des trois xylophones, la main droite ou la main gauche du piano, ou la guitare basse) et touche la bonne touche au bon moment pour jouer le morceau en rythme.',
       engine: 'iframe-game',
       data: {
         src: '/jeux/interstellar-day-one/index.html',
