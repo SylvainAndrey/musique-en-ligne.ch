@@ -23,7 +23,7 @@ const theme: ThemeContent = {
       number: 1,
       title: 'No Time For Caution',
       instructions:
-        'Choisis ta voix (glockenspiel, xylophones, piano ou guitare basse) et touche la bonne touche au bon moment pour jouer le morceau en rythme.',
+        'Choisis ta voix (l’un des trois xylophones, la main droite ou la main gauche du piano, ou la guitare basse) et touche la bonne touche au bon moment pour jouer le morceau en rythme.',
       engine: 'iframe-game',
       data: {
         src: '/jeux/no-time-for-caution/index.html',
