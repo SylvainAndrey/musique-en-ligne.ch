@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="820" viewBox="0 0 1800 820" preserveAspectRatio="none">
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="820" viewBox="300 0 1500 820" preserveAspectRatio="none">
   <defs>
     <linearGradient id="whiteKey" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#ffffff"/>
@@ -97,12 +97,6 @@
     <text x="0" y="8.959999999999999" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="25.6" fill="#1a1a1a">Ré♭</text>
   </g>
       </g><g>
-        <rect x="262.5" y="0" width="75" height="459.20000000000005" rx="6" fill="url(#blackKey)"/>
-        <rect x="262.5" y="0" width="75" height="459.20000000000005" rx="6" fill="url(#blackSheen)"/>
-        <g transform="translate(300,360) scale(1.171875,2.4117647058823533)">
-    <circle cx="0" cy="0" r="30" fill="#f3f1ec"/>
-    <text x="0" y="8.959999999999999" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="25.6" fill="#1a1a1a">Mi♭</text>
-  </g>
       </g><g>
         <rect x="562.5" y="0" width="75" height="459.20000000000005" rx="6" fill="url(#blackKey)"/>
         <rect x="562.5" y="0" width="75" height="459.20000000000005" rx="6" fill="url(#blackSheen)"/>
