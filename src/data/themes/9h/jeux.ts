@@ -31,19 +31,6 @@ const theme: ThemeContent = {
         height: 640,
       },
     },
-    {
-      id: id(2),
-      number: 2,
-      title: "C'est le vent - Jean Naty-Boyer. Arr : Quentin Chevigny",
-      instructions:
-        'Choisis ta voix (mélodie, basse ou rythme au djembé) et touche la bonne lame au bon moment pour jouer le morceau en rythme.',
-      engine: 'iframe-game',
-      data: {
-        src: '/jeux/xylophone-cest-le-vent/index.html',
-        title: "Jeu de xylophone — C'est le vent",
-        height: 640,
-      },
-    },
   ],
 };
 
