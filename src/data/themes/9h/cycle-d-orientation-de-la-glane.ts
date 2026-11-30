@@ -12,7 +12,7 @@ const theme: ThemeContent = {
   parent: 'jeux',
   order: 1,
   title: "Cycle d'orientation de la Glane",
-  description: "« C'est le vent » de Jean Naty-Boyer, dans la version de chaque classe.",
+  description: "« C'est le vent » de Jean Naty-Boyer.",
   colorVar: '--color-9h',
   icon: '🎮',
   interactive: true,
