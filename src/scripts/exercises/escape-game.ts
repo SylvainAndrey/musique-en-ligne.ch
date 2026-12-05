@@ -14,9 +14,27 @@ interface Extract {
   src?: string;
 }
 
+interface Question {
+  text: string;
+  /** Réponses proposées : [lettre, libellé]. */
+  options: [string, string][];
+}
+
 interface Enigme {
   number: number;
   title: string;
+  /** Consigne de l'énigme, affichée quand l'énigme se débloque. */
+  statement?: string;
+  /** Partie musicale de la fiche (portée, rythmes, tableau…). */
+  image?: string;
+  imageAlt?: string;
+  /** Largeur d'affichage maximale de l'image, en pixels. */
+  imageWidth?: number;
+  questions?: Question[];
+  /** Texte propre à chaque groupe (ex. les indices de la dernière énigme), une ligne par entrée. */
+  textByGroup?: Record<string, string[]>;
+  /** Phrase finale mise en évidence sous le contenu. */
+  closing?: string;
   /** Ce que le groupe doit saisir, ex. « le code secret (4 chiffres) ». */
   prompt: string;
   help?: string;
@@ -65,6 +83,13 @@ function saveProgress(data: EscapeData, group: number, solved: number) {
   }
 }
 
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text?: string): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag);
+  node.className = cls;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
 export const renderEscapeGame: EngineRenderer = (container, rawData, ctx) => {
   const data = rawData as unknown as EscapeData;
   const wrap = document.createElement('div');
@@ -72,6 +97,70 @@ export const renderEscapeGame: EngineRenderer = (container, rawData, ctx) => {
   container.appendChild(wrap);
 
   let group = 0;
+
+  /** Contenu de la fiche de l'énigme (consigne, image, questions, indices du groupe). */
+  function renderContent(e: Enigme): HTMLElement | null {
+    if (!e.statement && !e.image && !e.extracts && !e.questions && !e.textByGroup && !e.closing) return null;
+    const box = el('div', 'esc__sheet');
+    if (e.statement) box.appendChild(el('p', 'esc__statement', e.statement));
+    if (e.image) {
+      const img = el('img', 'esc__image');
+      img.src = e.image;
+      img.alt = e.imageAlt ?? '';
+      img.loading = 'lazy';
+      if (e.imageWidth) img.style.maxWidth = `min(100%, ${e.imageWidth}px)`;
+      box.appendChild(img);
+    }
+    if (e.extracts) {
+      const list = document.createElement('div');
+      list.className = 'esc__extracts';
+      for (const x of e.extracts) {
+        const item = document.createElement('div');
+        item.className = 'esc__extract';
+        const label = document.createElement('span');
+        label.className = 'esc__extract-label';
+        label.textContent = x.label;
+        item.appendChild(label);
+        if (x.src) {
+          const audio = document.createElement('audio');
+          audio.controls = true;
+          audio.preload = 'none';
+          audio.src = x.src;
+          item.appendChild(audio);
+        } else {
+          const soon = document.createElement('span');
+          soon.className = 'esc__soon';
+          soon.textContent = 'Extrait bientôt disponible';
+          item.appendChild(soon);
+        }
+        list.appendChild(item);
+      }
+      box.appendChild(list);
+    }
+    if (e.questions) {
+      const list = el('ol', 'esc__questions');
+      for (const q of e.questions) {
+        const li = el('li', 'esc__question');
+        li.appendChild(el('p', 'esc__question-text', q.text));
+        const opts = el('p', 'esc__options');
+        q.options.forEach(([letter, label], k) => {
+          if (k) opts.append(' · ');
+          opts.append(el('strong', 'esc__letter', letter), ` : ${label}`);
+        });
+        li.appendChild(opts);
+        list.appendChild(li);
+      }
+      box.appendChild(list);
+    }
+    const lines = e.textByGroup?.[String(group)];
+    if (lines) {
+      const quote = el('blockquote', 'esc__riddle');
+      lines.forEach((line) => quote.appendChild(el('p', '', line)));
+      box.appendChild(quote);
+    }
+    if (e.closing) box.appendChild(el('p', 'esc__closing', e.closing));
+    return box;
+  }
 
   function chooseGroup() {
     wrap.replaceChildren();
@@ -138,37 +227,13 @@ export const renderEscapeGame: EngineRenderer = (container, rawData, ctx) => {
         ok.textContent = 'Résolue !';
         card.appendChild(ok);
       } else if (i === solved) {
+        const content = renderContent(e);
+        if (content) card.appendChild(content);
         if (e.help) {
           const help = document.createElement('p');
           help.className = 'esc__help';
           help.textContent = e.help;
           card.appendChild(help);
-        }
-        if (e.extracts) {
-          const list = document.createElement('div');
-          list.className = 'esc__extracts';
-          for (const x of e.extracts) {
-            const item = document.createElement('div');
-            item.className = 'esc__extract';
-            const label = document.createElement('span');
-            label.className = 'esc__extract-label';
-            label.textContent = x.label;
-            item.appendChild(label);
-            if (x.src) {
-              const audio = document.createElement('audio');
-              audio.controls = true;
-              audio.preload = 'none';
-              audio.src = x.src;
-              item.appendChild(audio);
-            } else {
-              const soon = document.createElement('span');
-              soon.className = 'esc__soon';
-              soon.textContent = 'Extrait bientôt disponible';
-              item.appendChild(soon);
-            }
-            list.appendChild(item);
-          }
-          card.appendChild(list);
         }
         const form = document.createElement('form');
         form.className = 'esc__form';
