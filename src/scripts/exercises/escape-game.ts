@@ -118,6 +118,8 @@ export const renderEscapeGame: EngineRenderer = (container, rawData, ctx) => {
           audio.controls = true;
           audio.preload = 'none';
           audio.src = x.src;
+          // Un seul extrait à la fois : lancer un extrait met les autres en pause.
+          audio.addEventListener('play', () => list.querySelectorAll('audio').forEach((o) => o !== audio && o.pause()));
           item.appendChild(audio);
         } else {
           const soon = document.createElement('span');

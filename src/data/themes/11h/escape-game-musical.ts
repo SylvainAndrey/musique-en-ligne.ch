@@ -68,7 +68,13 @@ const theme: ThemeContent = {
               { text: 'Question n° 4 : Ce chant connu est joué…', options: [['U', 'en majeur (comme l’original)'], ['I', 'en mineur'], ['E', 'à l’envers']] },
               { text: 'Question n° 5 : Quel est ce chant et d’où vient-il ?', options: [['B', 'We Wish You a Merry Christmas – Angleterre'], ['V', 'Jingle Bells – États-Unis'], ['N', 'Deck the Halls – pays de Galles']] },
             ],
-            extracts: [{ label: 'Extrait 1' }, { label: 'Extrait 2' }, { label: 'Extrait 3' }, { label: 'Extrait 4' }, { label: 'Extrait 5' }],
+            extracts: [
+              { label: 'Extrait 1', src: '/audio/escape-game/enigme-3-extrait-1.mp3' },
+              { label: 'Extrait 2', src: '/audio/escape-game/enigme-3-extrait-2.mp3' },
+              { label: 'Extrait 3', src: '/audio/escape-game/enigme-3-extrait-3.mp3' },
+              { label: 'Extrait 4', src: '/audio/escape-game/enigme-3-extrait-4.mp3' },
+              { label: 'Extrait 5', src: '/audio/escape-game/enigme-3-extrait-5.mp3' },
+            ],
             hash: '58b9cd90fda2a61417b3c8b15254d6b7ceab840a65936c3dc989c1148c64a5e9',
           },
           {

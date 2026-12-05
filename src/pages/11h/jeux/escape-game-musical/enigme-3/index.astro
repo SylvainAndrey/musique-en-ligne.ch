@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../../../../../layouts/BaseLayout.astro';
+
+// Page ouverte par le code QR des fiches papier (énigme 3 de l'escape game) : les 5 extraits à écouter.
+const extracts = [1, 2, 3, 4, 5].map((n) => ({ n, src: `/audio/escape-game/enigme-3-extrait-${n}.mp3` }));
+---
+
+<BaseLayout title="Énigme 3 — Les cinq extraits (Escape Game musical)" description="Les cinq extraits audio de l'énigme 3 de l'escape game musical.">
+  <section class="container listen">
+    <p class="eyebrow"><a href="/11h/jeux/escape-game-musical/">Escape Game musical</a> · Énigme 3</p>
+    <h1>Les cinq extraits</h1>
+    <p class="intro">Écoutez chaque extrait, puis répondez à la question du même numéro sur votre fiche pour trouver le mot de passe.</p>
+
+    <ol class="tracks">
+      {extracts.map(({ n, src }) => (
+        <li class="track">
+          <span class="num" aria-hidden="true">{n}</span>
+          <div class="body">
+            <p class="label">Extrait {n}</p>
+            <audio controls preload="metadata" src={src}>
+              <a href={src}>Écouter l'extrait {n}</a>
+            </audio>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+</BaseLayout>
+
+<script>
+  // Un seul extrait à la fois : lancer un extrait met les autres en pause.
+  const players = Array.from(document.querySelectorAll<HTMLAudioElement>('.track audio'));
+  players.forEach((p) => p.addEventListener('play', () => players.forEach((o) => o !== p && o.pause())));
+</script>
+
+<style>
+  .listen { padding-top: 2rem; padding-bottom: 3.5rem; max-width: 640px; }
+  .listen h1 { margin: 0.3rem 0 0.6rem; }
+  .intro { color: var(--color-ink-soft); margin-bottom: 1.5rem; }
+  .tracks { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.9rem; }
+  .track {
+    display: flex; align-items: center; gap: 1rem; padding: 0.9rem 1rem;
+    border: 1.5px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg-raised);
+  }
+  .num {
+    flex-shrink: 0; width: 2.6rem; height: 2.6rem; border-radius: 999px; display: grid; place-items: center;
+    background: var(--color-accent); color: #fff; font-family: var(--font-display); font-size: 1.3rem;
+  }
+  .body { flex: 1; min-width: 0; }
+  .label { margin: 0 0 0.35rem; font-weight: 700; }
+  .track audio { width: 100%; }
+</style>
