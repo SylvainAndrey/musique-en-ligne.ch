@@ -49,6 +49,7 @@ const theme: ThemeContent = {
             number: 2,
             title: 'Le code rythmique',
             statement: 'Écoutez ces 4 mesures et repérez le rythme que vous entendez. Les 4 numéros forment le code secret.',
+            extracts: [{ label: 'Dictée rythmique', src: '/audio/escape-game/enigme-2-dictee-rythmique.mp3' }],
             image: `/images/11h-escape-game/enigme-2.png`,
             imageAlt: 'Quatre mesures, chacune avec trois propositions de rythmes numérotées de 1 à 3.',
             prompt: 'Le code secret (4 chiffres)',

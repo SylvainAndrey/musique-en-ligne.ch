@@ -639,6 +639,7 @@ mel-exercise.is-done ~ .exo-card__badge {
 .esc__extracts { display: grid; gap: 0.5rem; margin-bottom: 0.8rem; }
 .esc__extract { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
 .esc__extract-label { font-weight: 600; min-width: 5.5rem; }
+.esc__extract audio { width: min(100%, 420px); }
 .esc__extract audio { height: 2.2rem; max-width: 100%; }
 .esc__soon { font-size: 0.85rem; color: var(--color-ink-faint); font-style: italic; }
 .esc__done { font-weight: 600; margin: 1rem 0; }

@@ -103,14 +103,6 @@ export const renderEscapeGame: EngineRenderer = (container, rawData, ctx) => {
     if (!e.statement && !e.image && !e.extracts && !e.questions && !e.textByGroup && !e.closing) return null;
     const box = el('div', 'esc__sheet');
     if (e.statement) box.appendChild(el('p', 'esc__statement', e.statement));
-    if (e.image) {
-      const img = el('img', 'esc__image');
-      img.src = e.image;
-      img.alt = e.imageAlt ?? '';
-      img.loading = 'lazy';
-      if (e.imageWidth) img.style.maxWidth = `min(100%, ${e.imageWidth}px)`;
-      box.appendChild(img);
-    }
     if (e.extracts) {
       const list = document.createElement('div');
       list.className = 'esc__extracts';
@@ -136,6 +128,14 @@ export const renderEscapeGame: EngineRenderer = (container, rawData, ctx) => {
         list.appendChild(item);
       }
       box.appendChild(list);
+    }
+    if (e.image) {
+      const img = el('img', 'esc__image');
+      img.src = e.image;
+      img.alt = e.imageAlt ?? '';
+      img.loading = 'lazy';
+      if (e.imageWidth) img.style.maxWidth = `min(100%, ${e.imageWidth}px)`;
+      box.appendChild(img);
     }
     if (e.questions) {
       const list = el('ol', 'esc__questions');
