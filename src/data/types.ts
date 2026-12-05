@@ -32,6 +32,7 @@ export type ExerciseEngine =
   | 'piano-find'
   | 'interval-read'
   | 'time-signature'
+  | 'escape-game'
   | 'placeholder';
 
 export interface ExerciseDef {

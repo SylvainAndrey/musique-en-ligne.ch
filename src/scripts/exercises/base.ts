@@ -19,6 +19,7 @@ import { renderStaffWrite } from './staff-write';
 import { renderPianoFind } from './piano-find';
 import { renderIntervalRead } from './interval-read';
 import { renderTimeSignature } from './time-signature';
+import { renderEscapeGame } from './escape-game';
 
 const ENGINES: Record<string, EngineRenderer> = {
   'fill-blank': renderFillBlank,
@@ -40,6 +41,7 @@ const ENGINES: Record<string, EngineRenderer> = {
   'piano-find': renderPianoFind,
   'interval-read': renderIntervalRead,
   'time-signature': renderTimeSignature,
+  'escape-game': renderEscapeGame,
 };
 
 class MelExercise extends HTMLElement {

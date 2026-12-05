@@ -1,0 +1,182 @@
+---
+import BaseLayout from '../../../../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Bravo ! — Escape Game musical (11ème Harmos)" description="Félicitations : votre groupe a terminé l'escape game musical.">
+  <canvas class="party" aria-hidden="true"></canvas>
+
+  <section class="bravo container">
+    <p class="eyebrow"><a href="/11h/jeux/">Jeux</a> · <a href="/11h/jeux/escape-game-musical/">Escape Game musical</a></p>
+
+    <div class="stage" aria-hidden="true">
+      <span class="orbit o1">🎺</span>
+      <span class="orbit o2">🥁</span>
+      <span class="orbit o3">🎷</span>
+      <span class="orbit o4">🎻</span>
+      <span class="orbit o5">🎹</span>
+      <span class="trophy">🏆</span>
+    </div>
+
+    <h1 class="title" data-title>BRAVO !</h1>
+    <p class="lead">Vous avez résolu les <strong>7 énigmes</strong> de l'escape game musical.<br />Vous êtes de véritables maestros de l'évasion !</p>
+
+    <div class="actions">
+      <button type="button" class="btn btn-primary fanfare">🎺 Jouer la fanfare</button>
+      <a class="btn btn-ghost" href="/11h/jeux/escape-game-musical/">Retour à l'escape game</a>
+    </div>
+    <p class="tip">Astuce : clique n'importe où pour faire pleuvoir encore plus de notes !</p>
+
+    <div class="dancers" aria-hidden="true">
+      <span class="dancer d1">♪</span><span class="dancer d2">♫</span><span class="dancer d3">♬</span><span class="dancer d4">♩</span><span class="dancer d5">♪</span>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // Nom du groupe dans le titre (« BRAVO GROUPE 3 ! »), chaque lettre sautille l'une après l'autre.
+  const params = new URLSearchParams(window.location.search);
+  const group = Number(params.get('groupe'));
+  const title = document.querySelector<HTMLElement>('[data-title]')!;
+  const text = group >= 1 && group <= 5 ? `BRAVO GROUPE ${group} !` : 'BRAVO !';
+  title.setAttribute('aria-label', text);
+  title.replaceChildren(
+    ...Array.from(text).map((ch, i) => {
+      const s = document.createElement('span');
+      s.className = 'letter';
+      s.style.setProperty('--i', String(i));
+      s.textContent = ch === ' ' ? ' ' : ch;
+      s.setAttribute('aria-hidden', 'true');
+      return s;
+    }),
+  );
+
+  // Pluie de confettis et de notes de musique.
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canvas = document.querySelector<HTMLCanvasElement>('.party')!;
+  const c = canvas.getContext('2d')!;
+  const COLORS = ['#c98a52', '#e7c69b', '#3d6a4f', '#6b3c56', '#2f4f6b', '#d9a06a', '#a5493c', '#f2c14e'];
+  const GLYPHS = ['♪', '♫', '♬', '♩'];
+  type Bit = { x: number; y: number; vx: number; vy: number; r: number; vr: number; size: number; color: string; glyph?: string; life: number };
+  let bits: Bit[] = [];
+  let W = 0, H = 0;
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function burst(x: number, y: number, n: number) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 3 + Math.random() * 7;
+      bits.push({
+        x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 4, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3,
+        size: 8 + Math.random() * 12, color: COLORS[(Math.random() * COLORS.length) | 0],
+        glyph: Math.random() < 0.35 ? GLYPHS[(Math.random() * GLYPHS.length) | 0] : undefined, life: 1,
+      });
+    }
+  }
+  function rain() {
+    bits.push({
+      x: Math.random() * W, y: -20, vx: (Math.random() - 0.5) * 1.5, vy: 1.5 + Math.random() * 2, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.2,
+      size: 8 + Math.random() * 10, color: COLORS[(Math.random() * COLORS.length) | 0],
+      glyph: Math.random() < 0.4 ? GLYPHS[(Math.random() * GLYPHS.length) | 0] : undefined, life: 1,
+    });
+  }
+  let t0 = performance.now();
+  function frame(t: number) {
+    const dt = Math.min(0.05, (t - t0) / 1000); t0 = t;
+    if (bits.length < 260) for (let i = 0; i < 3; i++) rain();
+    c.clearRect(0, 0, W, H);
+    bits = bits.filter((b) => b.y < H + 40 && b.life > 0);
+    for (const b of bits) {
+      b.vy += 9 * dt; b.vx *= 0.995; b.x += b.vx; b.y += b.vy * 0.6; b.r += b.vr;
+      c.save(); c.translate(b.x, b.y); c.rotate(b.r); c.fillStyle = b.color;
+      if (b.glyph) { c.font = `${b.size * 1.8}px Georgia, serif`; c.textAlign = 'center'; c.fillText(b.glyph, 0, 0); }
+      else c.fillRect(-b.size / 2, -b.size / 4, b.size, b.size / 2);
+      c.restore();
+    }
+    requestAnimationFrame(frame);
+  }
+  if (!reduce) {
+    burst(W / 2, H / 3, 160);
+    requestAnimationFrame(frame);
+    window.addEventListener('pointerdown', (e) => {
+      if ((e.target as HTMLElement).closest('a')) return;
+      burst(e.clientX, e.clientY, 60);
+      playNote(392 + Math.random() * 400, 0.25);
+    });
+  }
+
+  // Fanfare jouée par le navigateur (pas de fichier audio).
+  let actx: AudioContext | null = null;
+  function ctx() {
+    actx ??= new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    return actx;
+  }
+  function playNote(freq: number, dur: number, when = 0, vol = 0.18) {
+    const a = ctx(); const t = a.currentTime + when;
+    for (const [mult, type, amp] of [[1, 'sawtooth', 1], [2, 'square', 0.25]] as const) {
+      const o = a.createOscillator(); const g = a.createGain(); const f = a.createBiquadFilter();
+      o.type = type; o.frequency.value = freq * mult; f.type = 'lowpass'; f.frequency.value = 2600;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * amp, t + 0.02);
+      g.gain.setValueAtTime(vol * amp, t + dur * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(f); f.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + 0.05);
+    }
+  }
+  function fanfare() {
+    // Ta-ta-ta-taaa… ta-ta-TAAA ! (do-do-do-mi… ré-mi-sol + accord final)
+    const n = { do: 523.25, mi: 659.25, sol: 783.99, re: 587.33, do2: 1046.5 };
+    const seq: [number, number, number][] = [
+      [n.do, 0, 0.13], [n.do, 0.15, 0.13], [n.do, 0.3, 0.13], [n.mi, 0.45, 0.4],
+      [n.re, 0.9, 0.13], [n.mi, 1.05, 0.13], [n.sol, 1.2, 0.9],
+    ];
+    for (const [f, w, d] of seq) playNote(f, d, w);
+    for (const f of [n.do, n.mi, n.sol, n.do2]) playNote(f, 1.4, 2.15, 0.12);
+    if (!reduce) { setTimeout(() => burst(W / 2, H / 3, 120), 2150); }
+  }
+  document.querySelector('.fanfare')!.addEventListener('click', fanfare);
+  // Essai de fanfare automatique (souvent bloqué par le navigateur tant qu'on n'a pas cliqué).
+  try { const a = ctx(); if (a.state === 'running') fanfare(); } catch { /* ignoré */ }
+</script>
+
+<style>
+  .party { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 50; }
+  .bravo { text-align: center; padding: 2.5rem 0 4rem; position: relative; }
+  .eyebrow { margin-bottom: 1.5rem; }
+  .stage { position: relative; width: 220px; height: 220px; margin: 1.5rem auto 3rem; }
+  .trophy { position: absolute; inset: 0; display: grid; place-items: center; font-size: 6.5rem; animation: trophy 1.6s ease-in-out infinite; }
+  .orbit { position: absolute; left: 50%; top: 50%; font-size: 2.2rem; margin: -1.1rem; animation: orbit 5s linear infinite; }
+  .o2 { animation-delay: -1s; } .o3 { animation-delay: -2s; } .o4 { animation-delay: -3s; } .o5 { animation-delay: -4s; }
+  @keyframes orbit {
+    from { transform: rotate(0deg) translateX(105px) rotate(0deg); }
+    to { transform: rotate(360deg) translateX(105px) rotate(-360deg); }
+  }
+  @keyframes trophy {
+    0%, 100% { transform: translateY(0) rotate(-6deg) scale(1); }
+    50% { transform: translateY(-14px) rotate(6deg) scale(1.08); }
+  }
+  .title { font-size: clamp(2.4rem, 8vw, 5rem); line-height: 1.05; margin: 0.5rem 0 1rem; }
+  .title :global(.letter) {
+    display: inline-block; animation: hop 1.2s ease-in-out infinite; animation-delay: calc(var(--i) * 0.07s);
+    background: linear-gradient(90deg, #c98a52, #6b3c56, #2f4f6b, #3d6a4f, #c98a52); background-size: 400% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  @keyframes hop { 0%, 100% { transform: translateY(0) rotate(0); background-position: 0% 0; } 30% { transform: translateY(-0.35em) rotate(-6deg); } 60% { transform: translateY(0) rotate(4deg); background-position: 100% 0; } }
+  .lead { font-size: 1.15rem; color: var(--color-ink-soft); max-width: 36rem; margin: 0 auto 1.6rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: center; position: relative; z-index: 60; }
+  .lead, .tip { text-align: center; }
+  .tip { font-size: 0.85rem; color: var(--color-ink-faint); margin-top: 1rem; }
+  .dancers { display: flex; justify-content: center; gap: 1.6rem; margin-top: 2rem; font-size: 2.6rem; color: var(--color-accent); }
+  .dancer { display: inline-block; animation: dance 0.9s ease-in-out infinite alternate; }
+  .d2 { animation-delay: 0.15s; } .d3 { animation-delay: 0.3s; } .d4 { animation-delay: 0.45s; } .d5 { animation-delay: 0.6s; }
+  @keyframes dance { from { transform: translateY(0) rotate(-15deg) scale(1); } to { transform: translateY(-22px) rotate(15deg) scale(1.2); } }
+  @media (prefers-reduced-motion: reduce) {
+    .trophy, .orbit, .title :global(.letter), .dancer { animation: none; }
+    .title :global(.letter) { color: var(--color-accent); background: none; }
+  }
+</style>

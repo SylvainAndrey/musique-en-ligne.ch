@@ -8,7 +8,7 @@ const theme: ThemeContent = {
   grade: GRADE,
   slug: SLUG,
   title: 'Jeux',
-  description: "Des jeux interactifs pour s'entraîner en s'amusant sur les morceaux travaillés en classe.",
+  description: "Des jeux interactifs pour s'entraîner en s'amusant.",
   colorVar: '--color-10h',
   icon: '🎮',
   interactive: true,

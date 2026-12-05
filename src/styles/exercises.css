@@ -598,3 +598,49 @@ mel-exercise.is-done ~ .exo-card__badge {
   .ct__icon { padding: 0.4em 0.55em; }
   .iframe-game__frame { height: 560px; }
 }
+
+/* escape game */
+.esc__intro { font-weight: 600; margin-bottom: 0.8rem; }
+.esc__groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.8rem; }
+.esc__group {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; padding: 1rem 1.1rem; cursor: pointer; text-align: left;
+  border: 1.5px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg-raised); color: var(--color-ink);
+  transition: border-color .15s ease, transform .15s ease;
+}
+.esc__group:hover { border-color: var(--color-accent); transform: translateY(-2px); }
+.esc__group-name { font-family: var(--font-display); font-size: 1.35rem; }
+.esc__group-state { font-size: 0.8rem; color: var(--color-ink-soft); }
+.esc__head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.2rem; margin-bottom: 1.2rem; }
+.esc__current { font-family: var(--font-display); font-size: 1.5rem; margin: 0; }
+.esc__progress { display: flex; gap: 0.35rem; flex: 1; min-width: 220px; }
+.esc__dot {
+  width: 2rem; height: 2rem; border-radius: 999px; display: grid; place-items: center; font-size: 0.85rem; font-weight: 700;
+  border: 1.5px solid var(--color-border); color: var(--color-ink-faint); background: var(--color-bg);
+}
+.esc__dot.is-done { background: var(--color-success); border-color: var(--color-success); color: #fff; }
+.esc__dot.is-current { border-color: var(--color-accent); color: var(--color-accent); box-shadow: 0 0 0 3px var(--color-accent-soft); }
+.esc__change { font-size: 0.8rem; }
+.esc__enigme { border: 1.5px solid var(--color-border); border-radius: var(--radius-md); padding: 0.9rem 1.1rem; margin-bottom: 0.7rem; background: var(--color-bg-raised); }
+.esc__enigme.is-current { border-color: var(--color-accent); box-shadow: 0 6px 18px rgba(0,0,0,0.06); }
+.esc__enigme.is-done { background: var(--color-success-bg); border-color: var(--color-success); }
+.esc__enigme.is-locked { opacity: 0.55; }
+.esc__enigme.is-wrong { animation: esc-shake .4s ease; border-color: var(--color-error); }
+@keyframes esc-shake { 0%,100% { transform: translateX(0); } 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
+.esc__title { font-size: 1.05rem; margin: 0 0 0.4rem; }
+.esc__help, .esc__locked { font-size: 0.9rem; color: var(--color-ink-soft); margin: 0 0 0.6rem; }
+.esc__solved { margin: 0; color: var(--color-success); font-weight: 600; }
+.esc__form { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.esc__input {
+  flex: 1; min-width: 180px; padding: 0.6rem 0.8rem; font-size: 1.1rem; letter-spacing: 0.08em; text-transform: uppercase;
+  border: 1.5px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-bg); color: var(--color-ink);
+}
+.esc__input::placeholder { text-transform: none; letter-spacing: normal; font-size: 0.95rem; }
+.esc__feedback { min-height: 1.3em; margin: 0.4rem 0 0; color: var(--color-error); font-weight: 600; }
+.esc__extracts { display: grid; gap: 0.5rem; margin-bottom: 0.8rem; }
+.esc__extract { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.esc__extract-label { font-weight: 600; min-width: 5.5rem; }
+.esc__extract audio { height: 2.2rem; max-width: 100%; }
+.esc__soon { font-size: 0.85rem; color: var(--color-ink-faint); font-style: italic; }
+.esc__done { font-weight: 600; margin: 1rem 0; }
+.esc__reset { margin-top: 1rem; background: none; border: none; padding: 0; font-size: 0.8rem; color: var(--color-ink-faint); text-decoration: underline; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .esc__enigme.is-wrong { animation: none; } }
