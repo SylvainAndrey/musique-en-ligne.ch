@@ -21,7 +21,6 @@ import BaseLayout from '../../../../../layouts/BaseLayout.astro';
     <p class="lead">Vous avez résolu les <strong>7 énigmes</strong> de l'escape game musical.<br />Vous êtes de véritables maestros de l'évasion !</p>
 
     <div class="actions">
-      <button type="button" class="btn btn-primary fanfare">🎺 Jouer la fanfare</button>
       <a class="btn btn-ghost" href="/11h/jeux/escape-game-musical/">Retour à l'escape game</a>
     </div>
     <p class="tip">Astuce : clique n'importe où pour faire pleuvoir encore plus de notes !</p>
@@ -139,7 +138,6 @@ import BaseLayout from '../../../../../layouts/BaseLayout.astro';
     for (const f of [n.do, n.mi, n.sol, n.do2]) playNote(f, 1.4, 2.15, 0.12);
     if (!reduce) { setTimeout(() => burst(W / 2, H / 3, 120), 2150); }
   }
-  document.querySelector('.fanfare')!.addEventListener('click', fanfare);
   // Essai de fanfare automatique (souvent bloqué par le navigateur tant qu'on n'a pas cliqué).
   try { const a = ctx(); if (a.state === 'running') fanfare(); } catch { /* ignoré */ }
 </script>
