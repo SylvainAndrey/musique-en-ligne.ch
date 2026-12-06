@@ -272,6 +272,8 @@ mel-exercise.is-done ~ .exo-card__badge {
   border-radius: var(--radius-md);
   background: var(--color-bg-sunken);
 }
+.iframe-game__open { margin: 0.5rem 0 0; text-align: right; font-size: 0.9rem; }
+.iframe-game__open a { color: var(--color-accent); font-weight: 600; }
 
 /* piano virtuel */
 .piano-along__block { margin-bottom: 1.25rem; }

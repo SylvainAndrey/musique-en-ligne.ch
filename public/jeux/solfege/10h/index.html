@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="fr" data-variant="10h" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jeux de solfège 10H · Musique en ligne</title>
+<meta name="description" content="Lecture de notes en clé de sol et en clé de fa, dictée rythmique, rythmes à taper en mesure : des jeux de solfège pour la 9ème, la 10ème et la 11ème Harmos.">
+<link rel="icon" href="../assets/icon.png" type="image/png">
+<script>(function(){try{var s=localStorage.getItem('mel-theme');if(s)document.documentElement.dataset.theme=s}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/mel.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="site-header__inner">
+    <a href="/" class="site-header__brand">
+      <img src="../assets/logo-full.png" alt="www.musique-en-ligne.ch" class="site-header__logo invert-dark" width="200" height="104">
+      <span class="site-header__tagline">Enseignement de la musique au secondaire 1</span>
+    </a>
+    <nav class="site-header__nav" aria-label="Navigation principale">
+      <a href="/9h/" class="site-header__link">9ème Harmos</a>
+      <a href="/10h/" class="site-header__link">10ème Harmos</a>
+      <a href="/11h/" class="site-header__link">11ème Harmos</a>
+      <a href="/a-propos/" class="site-header__link">À propos</a>
+    </nav>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Basculer le thème clair/sombre"><span data-icon-light>Clair</span><span data-icon-dark>Sombre</span></button>
+  </div>
+</header>
+
+<main class="page">
+  <div class="container">
+    <section class="hero">
+      <p class="eyebrow">Jeux · Solfège · 10ème Harmos</p>
+      <h1>Jeux de solfège</h1>
+      <p class="lead">Entraîne-toi à lire le nom des notes, à reconnaître des rythmes à l'oreille et à les taper en mesure. Ton record est enregistré sur ton appareil, sans compte ni inscription.</p>
+    </section>
+
+    <article class="exo">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" aria-selected="true" data-panel="notes">Lecture de notes</button>
+        <button class="tab" role="tab" aria-selected="false" data-panel="dictee">Dictée rythmique</button>
+        <button class="tab" role="tab" aria-selected="false" data-panel="rythme">Rythme à taper</button>
+        <a class="tab tab--link" href="classe/" target="_top">Mode classe →</a>
+      </div>
+
+      <!-- ================= LECTURE DE NOTES ================= -->
+      <section class="panel" id="panel-notes">
+        <div class="settings">
+          <label>Clé
+            <select id="nClef"><option value="sol">clé de sol</option><option value="fa">clé de fa</option><option value="mix">sol et fa</option></select>
+          </label>
+          <label>Niveau
+            <select id="nLevel">
+              <option value="1">1 · une note dans la portée</option>
+              <option value="2">2 · + 1 ligne supplémentaire</option>
+              <option value="3">3 · + 2 lignes supplémentaires</option>
+              <option value="4">4 · mesure à 4 temps, 4 notes</option>
+              <option value="5">5 · 2 mesures à 3 temps, 6 notes</option>
+              <option value="6">6 · 2 mesures à 4 temps, 8 notes</option>
+            </select>
+          </label>
+        </div>
+        <div class="stats">
+          <div class="stat"><b id="nTime">60</b><span>secondes</span></div>
+          <div class="stat"><b id="nScore">0</b><span>points</span></div>
+          <div class="stat"><b id="nStreak">0</b><span>série</span></div>
+          <div class="stat"><b id="nBest">0</b><span>record</span></div>
+        </div>
+        <div class="stage" id="nStage">
+          <div id="nSvg"></div>
+          <div class="overlay" id="nOverlay" hidden></div>
+        </div>
+        <div class="answers" id="nAnswers"></div>
+        <div class="row">
+          <button class="btn btn-primary" id="nStart" type="button">Lancer le sprint · 60 s</button>
+          <button class="btn btn-ghost" id="nStop" type="button" hidden>Arrêter</button>
+        </div>
+        <p class="hint">Hors sprint, entraîne-toi librement. Au clavier : touches <kbd>1</kbd> à <kbd>7</kbd> (do → si).</p>
+      </section>
+
+      <!-- ================= DICTÉE RYTHMIQUE ================= -->
+      <section class="panel" id="panel-dictee" hidden>
+        <div class="settings">
+          <label>Rythmes
+            <select id="dSrc"><option value="">créés au hasard</option><option value="ex">par exercice</option></select>
+          </label>
+          <label id="dExRow" hidden>Exercice
+            <select id="dEx"></select>
+          </label>
+          <label id="dLevelRow">Niveau
+            <select id="dLevel"></select>
+          </label>
+          <label>Tempo
+            <select id="dTempo"><option value="66">66 · lent</option><option value="80" selected>80 · modéré</option><option value="96">96 · allant</option><option value="112">112 · rapide</option></select>
+          </label>
+        </div>
+        <div class="stats">
+          <div class="stat"><b id="dScore">0</b><span>réussies</span></div>
+          <div class="stat"><b id="dStreak">0</b><span>série</span></div>
+          <div class="stat"><b id="dBest">0</b><span>record série</span></div>
+        </div>
+        <div class="dopts" id="dOpts"></div>
+        <div class="msg" id="dMsg">Écoute le rythme (après un décompte), puis choisis A, B, C ou D.</div>
+        <div class="row">
+          <button class="btn btn-primary" id="dListen" type="button">▶ Écouter</button>
+          <button class="btn btn-ghost" id="dNext" type="button">Nouvelle dictée</button>
+        </div>
+        <p class="hint">Tu peux réécouter autant de fois que tu veux. Au clavier : touches <kbd>1</kbd> à <kbd>4</kbd> (A → D).</p>
+      </section>
+
+      <!-- ================= RYTHME ================= -->
+      <section class="panel" id="panel-rythme" hidden>
+        <div class="settings">
+          <label>Rythmes
+            <select id="rSrc"><option value="">créés au hasard</option><option value="ex">par exercice</option></select>
+          </label>
+          <label id="rExRow" hidden>Exercice
+            <select id="rEx"></select>
+          </label>
+          <label id="rVoiceRow" hidden>Je joue
+            <select id="rVoice"><option value="0">le groupe 1 (G1)</option><option value="1">le groupe 2 (G2)</option></select>
+          </label>
+          <label id="rLevelRow">Niveau
+            <select id="rLevel"></select>
+          </label>
+          <label>Tempo <input type="range" id="rTempo" min="50" max="160" step="2" value="72"> <b id="rTempoVal">72</b></label>
+          <label id="rBarsRow">Longueur
+            <select id="rBars"><option value="1">1 mesure</option><option value="2">2 mesures</option><option value="3">3 mesures</option><option value="4">4 mesures</option></select>
+          </label>
+          <label><input type="checkbox" id="rMetro" checked> métronome</label>
+        </div>
+        <div class="stats">
+          <div class="stat"><b id="rAcc">–</b><span>précision</span></div>
+          <div class="stat"><b id="rStreak">0</b><span>série</span></div>
+          <div class="stat"><b id="rBest">–</b><span>record tempo</span></div>
+        </div>
+        <div class="stage" id="rStage">
+          <div id="rSvg"></div>
+          <div class="count" id="rCount"></div>
+        </div>
+        <button class="tap" id="rTap" type="button" disabled>Tape</button>
+        <div class="msg" id="rMsg">Lis le rythme et joue-le : après 4 temps de décompte, tape chaque note. Tu peux d'abord l'écouter.</div>
+        <div class="row">
+          <button class="btn btn-ghost" id="rListen" type="button">▶ Écouter</button>
+          <button class="btn btn-primary" id="rPlay" type="button">À toi de jouer</button>
+          <button class="btn btn-ghost" id="rRedo" type="button" hidden>↻ Refaire</button>
+          <button class="btn btn-ghost" id="rNext" type="button">Nouveau rythme</button>
+        </div>
+        <p class="hint">Tape sur le gros bouton ou sur la <kbd>barre d'espace</kbd> : chaque frappe sonne comme des claves. Réussite dès 80 % : le tempo augmente.</p>
+      </section>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div class="site-footer__brand"><img src="../assets/icon.png" alt="" class="site-footer__mark invert-dark" width="22" height="20"><p>Musique en ligne · Sylvain Andrey. Ressource pédagogique pour les classes de 9ème, 10ème et 11ème Harmos.</p></div>
+    <a href="/a-propos/">À propos</a>
+  </div>
+</footer>
+
+<script src="../assets/solfege.js"></script>
+<script>
+(function(){
+"use strict";
+const {$,$$,store}=MEL;
+
+/* ---------- Onglets ----------
+   ?jeu=notes | dictee | rythme : n'affiche que ce jeu (intégration dans une page du site) */
+let activePanel='notes';
+const PANELS=['notes','dictee','rythme'];
+function openPanel(id){
+  activePanel=id;
+  $$('.tab[data-panel]').forEach(x=>x.setAttribute('aria-selected',x.dataset.panel===id));
+  PANELS.forEach(p=>$('#panel-'+p).hidden=p!==id);
+  if(id!=='notes')stopSprint(false);
+}
+$$('.tab[data-panel]').forEach(t=>t.addEventListener('click',()=>openPanel(t.dataset.panel)));
+const ONLY=new URLSearchParams(location.search).get('jeu');
+
+/* =====================================================
+   JEU 1 — LECTURE DU NOM DES NOTES
+   ===================================================== */
+const N={clefSel:'sol',clef:'sol',level:1,step:null,seq:null,idx:0,states:[],labels:[],running:false,score:0,attempts:0,correct:0,streak:0,lock:false,end:0,timer:null};
+const nBestKey=()=>'mel-notes-best-'+N.clefSel+'-'+N.level;
+const nLv=()=>MEL.NLEVELS[N.level];
+function nUpdateStats(){
+  $('#nScore').textContent=N.score;$('#nStreak').textContent=N.streak;
+  $('#nBest').textContent=store.get(nBestKey(),0);
+}
+function drawNote(state,label){
+  if(N.seq){
+    $('#nSvg').innerHTML=MEL.staffSeqSVG({clef:N.clef,steps:N.seq,bar:nLv().bar,states:N.states,labels:N.labels,cur:N.idx,L:12});
+  }else{
+    $('#nSvg').innerHTML=MEL.staffSVG({clef:N.clef,step:N.step,state,label,W:360,L:12});
+  }
+}
+function newNote(){
+  N.clef=N.clefSel==='mix'?MEL.pick(['sol','fa']):N.clefSel;
+  if(nLv().len>1){
+    N.seq=MEL.randomSeq(N.clef,N.level);N.idx=0;N.states=[];N.labels=[];N.step=N.seq[0];
+  }else{
+    N.seq=null;N.step=MEL.randomStep(N.clef,N.level,N.step);
+  }
+  drawNote();
+}
+function buildAnswers(){
+  const box=$('#nAnswers');
+  box.innerHTML=MEL.NAMES.map((n,i)=>`<button type="button" data-i="${i}">${n}</button>`).join('');
+  box.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>answer(+b.dataset.i,b)));
+}
+function flash(el,cls,ms){el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),ms)}
+function answer(i,btn){
+  if(N.lock||N.step===null)return;
+  btn=btn||$('#nAnswers').children[i];
+  const correct=N.step%7,ok=i===correct;
+  MEL.tone(MEL.freqOf(N.step),N.seq?0.5:0.9);
+  if(ok){
+    flash(btn,'ok',300);
+    if(N.running){N.score+=1+Math.min(Math.floor(N.streak/5),3);N.streak++;N.attempts++;N.correct++}
+  }else{
+    flash(btn,'bad',800);flash($('#nStage'),'flash-bad',800);
+    if(N.running){N.streak=0;N.attempts++}
+  }
+  nUpdateStats();
+  if(N.seq){
+    // suite de notes : on avance d'une note ; nouvelle mesure à la fin
+    N.states[N.idx]=ok?'good':'miss';if(!ok)N.labels[N.idx]=MEL.NAMES[correct];
+    N.idx++;
+    const done=N.idx>=N.seq.length;
+    N.step=done?null:N.seq[N.idx];
+    drawNote();
+    if(done){
+      N.lock=true;
+      const all=N.states.every(x=>x==='good');
+      if(all)flash($('#nStage'),'flash-ok',400);
+      setTimeout(()=>{N.lock=false;newNote()},all?600:1400);
+    }else if(!ok){N.lock=true;setTimeout(()=>{N.lock=false},350)}
+    return;
+  }
+  N.lock=true;
+  if(ok){
+    flash($('#nStage'),'flash-ok',300);drawNote('good');
+    setTimeout(()=>{N.lock=false;newNote()},320);
+  }else{
+    drawNote('miss',MEL.NAMES[correct]);
+    setTimeout(()=>{N.lock=false;newNote()},950);
+  }
+}
+function startSprint(){
+  MEL.audio();
+  N.running=true;N.score=0;N.attempts=0;N.correct=0;N.streak=0;N.end=performance.now()+60000;
+  $('#nOverlay').hidden=true;$('#nStart').hidden=true;$('#nStop').hidden=false;
+  $('#nClef').disabled=$('#nLevel').disabled=true;
+  nUpdateStats();newNote();
+  clearInterval(N.timer);
+  N.timer=setInterval(()=>{
+    const left=Math.max(0,Math.ceil((N.end-performance.now())/1000));
+    $('#nTime').textContent=left;
+    if(left<=0)stopSprint(true);
+  },100);
+}
+function stopSprint(showResult){
+  if(!N.running)return;
+  N.running=false;clearInterval(N.timer);
+  $('#nStart').hidden=false;$('#nStop').hidden=true;
+  $('#nClef').disabled=$('#nLevel').disabled=false;
+  $('#nTime').textContent='60';
+  if(!showResult){N.streak=0;nUpdateStats();return}
+  const best=store.get(nBestKey(),0),record=N.score>best;
+  if(record)store.set(nBestKey(),N.score);
+  const ov=$('#nOverlay');
+  ov.innerHTML=`<p class="eyebrow" style="margin:0">${record?'Nouveau record !':'Temps écoulé'}</p><div class="big">${N.score} points</div>
+    <div class="muted">${N.correct} bonnes réponses sur ${N.attempts}</div>
+    <button class="btn btn-primary" type="button" id="nAgain" style="margin-top:.6rem">Rejouer</button>`;
+  ov.hidden=false;$('#nAgain').addEventListener('click',startSprint);
+  N.streak=0;nUpdateStats();
+}
+$('#nStart').addEventListener('click',startSprint);
+$('#nStop').addEventListener('click',()=>stopSprint(false));
+$('#nClef').addEventListener('change',e=>{N.clefSel=e.target.value;N.step=null;nUpdateStats();newNote()});
+$('#nLevel').addEventListener('change',e=>{N.level=+e.target.value;N.step=null;nUpdateStats();newNote()});
+buildAnswers();nUpdateStats();newNote();
+
+/* =====================================================
+   JEU 2 — DICTÉE RYTHMIQUE
+   on écoute un rythme et on le reconnaît parmi quatre
+   ===================================================== */
+const D={src:'',level:1,num:1,q:null,done:false,score:0,streak:0,busy:false,raf:0};
+const dBestKey=()=>'mel-dictee-best-'+MEL.variant+'-'+(D.src==='ex'?'ex':D.level);
+$('#dLevel').innerHTML=MEL.rLevelOptions(1);
+$('#dEx').innerHTML=MEL.exOptions(1);
+const DLET=['A','B','C','D'];
+function dStats(){$('#dScore').textContent=D.score;$('#dStreak').textContent=D.streak;$('#dBest').textContent=store.get(dBestKey(),0)}
+function dSync(){const ex=D.src==='ex';$('#dExRow').hidden=!ex;$('#dLevelRow').hidden=ex}
+function dDraw(){
+  const q=D.q;
+  $('#dOpts').innerHTML=q.options.map((c,i)=>{
+    const cls=D.done?(i===q.ans?' right':i===q.pick?' wrong':' dim'):'';
+    return `<button type="button" class="dopt${cls}" data-i="${i}"${D.done?' disabled':''} aria-label="Rythme ${DLET[i]}"><span class="dlet d${i}">${DLET[i]}</span>${MEL.rhythmSVG(c,{W:600,H:104,L:12,beats:q.nb,bar:q.bar,sig:q.sig}).html}</button>`;
+  }).join('');
+}
+function dNew(play){
+  let q=null;
+  if(D.src==='ex'){const b=MEL.exChoices(D.num,4);if(b)q={options:b.options,ans:b.ans,bar:b.bar,sig:b.sig,nb:b.nb}}
+  if(!q){const o=MEL.shuffle(MEL.genChoices(D.level,4)),t=MEL.isTernary(o[0]);q={options:o,ans:MEL.rand(o.length),bar:t?2:4,sig:null,nb:4}}
+  q.pick=-1;D.q=q;D.done=false;dDraw();
+  $('#dMsg').className='msg';$('#dMsg').textContent=(D.src==='ex'?`Exercice ${D.num} : `:'')+'écoute le rythme, puis choisis A, B, C ou D.';
+  if(play)dPlay();
+}
+function dPlay(){
+  if(D.busy||!D.q)return;
+  const c=MEL.audio();if(!c)return;
+  const q=D.q,cells=q.options[q.ans],tern=MEL.isTernary(cells);
+  D.busy=true;$('#dListen').disabled=true;
+  const p=MEL.playRhythm(MEL.onsets(cells),+$('#dTempo').value,{metro:false,ternary:tern,beats:q.nb,bar:q.bar,countIn:MEL.countIn(q.bar)});
+  const endT=p.start+(q.nb+0.3)*p.beat;
+  cancelAnimationFrame(D.raf);
+  const loop=()=>{if(c.currentTime<endT){D.raf=requestAnimationFrame(loop)}else{D.busy=false;$('#dListen').disabled=false;$('#dListen').textContent='▶ Réécouter'}};
+  D.raf=requestAnimationFrame(loop);
+}
+function dAnswer(i){
+  if(D.done||!D.q)return;
+  const q=D.q,ok=i===q.ans;q.pick=i;D.done=true;
+  if(ok){D.score++;D.streak++;if(D.streak>store.get(dBestKey(),0))store.set(dBestKey(),D.streak)}else D.streak=0;
+  dDraw();dStats();
+  const m=$('#dMsg');
+  m.className='msg '+(ok?'ok':'bad');
+  m.textContent=ok?`Bravo, c'est le rythme ${DLET[q.ans]} ! « Nouvelle dictée » pour continuer.`:`Non : c'était le rythme ${DLET[q.ans]}. Réécoute-le en le suivant des yeux, puis passe à la suite.`;
+}
+$('#dOpts').addEventListener('click',e=>{const b=e.target.closest('.dopt');if(b)dAnswer(+b.dataset.i)});
+$('#dListen').addEventListener('click',dPlay);
+$('#dNext').addEventListener('click',()=>{$('#dListen').textContent='▶ Écouter';dNew(true)});
+$('#dSrc').addEventListener('change',e=>{D.src=e.target.value;D.streak=0;dSync();dStats();dNew(false)});
+$('#dEx').addEventListener('change',e=>{D.num=+e.target.value;D.streak=0;dNew(false)});
+$('#dLevel').addEventListener('change',e=>{D.level=+e.target.value;D.streak=0;dStats();dNew(false)});
+dSync();dStats();dNew(false);
+
+/* =====================================================
+   JEU 3 — RYTHME À TAPER
+   ===================================================== */
+const R={level:1,bars:1,tempo:72,cells:[],onsets:[],nb:4,busy:false,accepting:false,taps:[],start:0,streak:0,raf:0,view:null,states:null,marks:null,
+  src:'',poly:null,voice:0,bar:4,sig:null,other:null};
+const rBestKey=()=>R.src==='ex'?'mel-rythme-best-ex-'+R.num+'-'+R.voice:'mel-rythme-best-'+MEL.variant+'-'+R.level+'-'+R.bars;
+$('#rLevel').innerHTML=MEL.rLevelOptions(1);
+$('#rEx').innerHTML=MEL.exOptions(1);
+/* source des rythmes : créés au hasard (niveau, longueur) ou par exercice, numérotés par ordre de difficulté
+   (polyrythmie : on joue une voix, l'appareil joue l'autre) */
+function syncSrc(){
+  const ex=R.src==='ex';
+  $('#rExRow').hidden=!ex;$('#rLevelRow').hidden=ex;$('#rBarsRow').hidden=ex;$('#rVoiceRow').hidden=!R.poly;
+  $('#rNext').textContent=ex?'Exercice suivant':'Nouveau rythme';
+}
+function rUpdateStats(){
+  $('#rStreak').textContent=R.streak;
+  const b=store.get(rBestKey(),null);$('#rBest').textContent=b?b+' bpm':'–';
+}
+function drawRhythm(){
+  const poly=!!R.poly,vs=poly?R.poly:R.cells;
+  // états de la voix jouée ; dans une polyrythmie, les notes du groupe 2 sont numérotées après celles du groupe 1
+  let st=R.states;if(st&&poly&&R.voice===1)st=new Array(MEL.onsets(R.poly[0]).length).fill(null).concat(st);
+  R.view=MEL.rhythmLines(vs,{W:600,H:poly?104:R.nb>4?118:150,L:12,cursor:true,states:st,taps:R.marks,tapsVoice:poly?R.voice:0,
+    bar:R.bar,sig:R.sig,focus:poly?R.voice:null});
+  $('#rSvg').innerHTML=R.view.html;
+}
+function newPattern(){
+  const bk=R.src==='ex'?MEL.exRhythm($('#rEx').value):null;
+  if(bk){
+    R.num=bk.num;
+    R.poly=bk.cells2?[bk.cells,bk.cells2]:null;R.voice=R.poly?+$('#rVoice').value:0;
+    R.cells=R.poly?R.poly[R.voice]:bk.cells;R.nb=bk.nb;R.bar=bk.bar;R.sig=bk.sig;R.prev=bk.cells.join(',')+'|'+bk.sig;
+    R.other=R.poly?MEL.onsets(R.poly[1-R.voice]):null;
+  }else{
+    R.poly=null;R.other=null;R.sig=null;
+    R.nb=MEL.barsBeats(R.level,R.bars);
+    R.cells=MEL.genPattern(R.level,R.cells.join(','),R.nb);R.bar=MEL.isTernary(R.cells)?2:4;
+  }
+  R.onsets=MEL.onsets(R.cells);syncSrc();
+  R.states=null;R.marks=null;drawRhythm();$('#rAcc').textContent='–';$('#rRedo').hidden=true;rUpdateStats();
+}
+/* changer de voix garde le même rythme */
+function switchVoice(){
+  if(!R.poly)return;R.voice=+$('#rVoice').value;R.cells=R.poly[R.voice];R.other=MEL.onsets(R.poly[1-R.voice]);R.onsets=MEL.onsets(R.cells);
+  R.states=null;R.marks=null;drawRhythm();$('#rAcc').textContent='–';$('#rRedo').hidden=true;
+}
+function setBusy(b){R.busy=b;['#rListen','#rPlay','#rNext','#rRedo','#rLevel','#rTempo','#rBars','#rSrc','#rEx','#rVoice'].forEach(s=>$(s).disabled=b)}
+function run(mode){
+  if(R.busy)return;
+  const c=MEL.audio();if(!c)return;
+  setBusy(true);R.states=null;R.marks=null;drawRhythm();$('#rRedo').hidden=true;
+  const tern=MEL.isTernary(R.cells);
+  const metro=mode==='listen'?false:$('#rMetro').checked;
+  const p=MEL.playRhythm(R.onsets,R.tempo,{metro,sound:mode==='listen',ternary:tern,beats:R.nb,bar:R.bar,countIn:MEL.countIn(R.bar),other:R.other});
+  const {t0,start,beat}=p;
+  R.start=start;R.taps=[];
+  const msg=$('#rMsg');msg.className='msg';
+  if(mode==='play'){R.accepting=true;$('#rTap').disabled=false;msg.textContent='Prépare-toi…'}
+  else msg.textContent='Écoute…';
+  const cnt=$('#rCount'),endT=start+(R.nb+0.6)*beat;
+  cancelAnimationFrame(R.raf);
+  const loop=()=>{
+    const now=c.currentTime;
+    if(now<start){
+      const n=Math.floor((now-t0)/beat+1e-3)+1;
+      cnt.textContent=n>=1?n:'';cnt.classList.toggle('on',n>=1);MEL.rhythmCursor($('#rSvg'),R.view,R.onsets,null);
+    }else{
+      cnt.classList.remove('on');
+      if(mode==='play'&&msg.textContent==='Prépare-toi…')msg.textContent='Tape !';
+      const b=(now-start)/beat;
+      MEL.rhythmCursor($('#rSvg'),R.view,R.onsets,b<R.nb?b:null);
+    }
+    if(now<endT){R.raf=requestAnimationFrame(loop)}
+    else{
+      MEL.rhythmCursor($('#rSvg'),R.view,R.onsets,null);
+      R.accepting=false;$('#rTap').disabled=true;setBusy(false);
+      if(mode==='play')evaluate(beat);else msg.textContent='À toi de jouer quand tu es prêt·e.';
+    }
+  };
+  R.raf=requestAnimationFrame(loop);
+}
+function tap(){
+  const c=MEL.audio();if(!c)return;
+  MEL.clave(c.currentTime);
+  const b=$('#rTap');b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),90);
+  if(!R.accepting)return;
+  R.taps.push((c.currentTime-R.start)*1000);
+}
+function evaluate(beat){
+  const sc=MEL.scoreTaps(R.onsets,beat*1000,R.taps,R.nb);
+  const acc=Math.round(sc.acc*100);
+  R.states=sc.st;R.marks=sc.marks;drawRhythm();
+  $('#rAcc').textContent=acc+' %';
+  const m=$('#rMsg');
+  let tend='';
+  if(sc.shift>40)tend=` Tendance : un peu en retard (${sc.shift} ms).`;
+  else if(sc.shift<-40)tend=` Tendance : un peu en avance (${-sc.shift} ms).`;
+  const missed=sc.st.filter(r=>r==='miss').length,extras=sc.extras;
+  if(acc>=80){
+    R.streak++;
+    const best=store.get(rBestKey(),0);if(R.tempo>best)store.set(rBestKey(),R.tempo);
+    const old=R.tempo;R.tempo=Math.min(160,R.tempo+6);$('#rTempo').value=R.tempo;$('#rTempoVal').textContent=R.tempo;
+    m.className='msg ok';m.textContent=`Bravo ! ${acc} %. Tempo ${old} → ${R.tempo} bpm. « ${$('#rNext').textContent} » pour continuer.`+tend;
+  }else{
+    R.streak=0;
+    m.className='msg '+(acc>=50?'warn':'bad');
+    m.textContent=`${acc} %. `+(missed?`${missed} note(s) manquée(s). `:'')+(extras?`${extras} frappe(s) en trop. `:'')+'« Refaire » pour réessayer.'+tend;
+  }
+  $('#rRedo').hidden=false;
+  rUpdateStats();
+}
+$('#rListen').addEventListener('click',()=>run('listen'));
+$('#rPlay').addEventListener('click',()=>run('play'));
+$('#rRedo').addEventListener('click',()=>run('play'));
+const rIntro=()=>(R.src==='ex'?`Exercice ${R.num} : `:'')+(R.poly?`polyrythmie, tu joues le groupe ${R.voice+1} (G${R.voice+1}), l'appareil joue l'autre voix (bloc de bois).`:(R.src==='ex'?'lis-le, puis joue-le.':'Nouveau rythme : lis-le, puis joue-le.'));
+$('#rNext').addEventListener('click',()=>{
+  if(R.src==='ex'){const nx=MEL.exAfter($('#rEx').value,1);if(nx)$('#rEx').value=String(nx.num);R.streak=0}
+  newPattern();$('#rMsg').className='msg';$('#rMsg').textContent=rIntro();
+});
+$('#rEx').addEventListener('change',()=>{R.streak=0;newPattern();$('#rMsg').className='msg';$('#rMsg').textContent=rIntro()});
+$('#rSrc').addEventListener('change',e=>{R.src=e.target.value;R.streak=0;newPattern();$('#rMsg').className='msg';$('#rMsg').textContent=rIntro()});
+$('#rVoice').addEventListener('change',()=>{switchVoice();rUpdateStats();$('#rMsg').className='msg';$('#rMsg').textContent=rIntro()});
+$('#rTap').addEventListener('pointerdown',e=>{e.preventDefault();tap()});
+$('#rLevel').addEventListener('change',e=>{R.level=+e.target.value;R.streak=0;rUpdateStats();newPattern()});
+$('#rBars').addEventListener('change',e=>{R.bars=+e.target.value;R.streak=0;rUpdateStats();newPattern()});
+$('#rTempo').addEventListener('input',e=>{R.tempo=+e.target.value;$('#rTempoVal').textContent=R.tempo});
+
+/* ---------- Clavier ---------- */
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT')return;
+  if(activePanel==='notes'&&/^[1-7]$/.test(e.key)){answer(+e.key-1)}
+  if(activePanel==='dictee'&&/^[1-4]$/.test(e.key)){dAnswer(+e.key-1)}
+  if(activePanel==='rythme'&&(e.code==='Space'||e.key===' ')){e.preventDefault();if(!e.repeat)tap()}
+});
+
+rUpdateStats();newPattern();
+if(PANELS.includes(ONLY)){document.documentElement.classList.add('solo-one');openPanel(ONLY)}
+})();
+</script>
+</body>
+</html>

@@ -12,3 +12,8 @@ public/media/
 .DS_Store
 Thumbs.db
 npm-debug.log*
+
+# Jeux de solfège (mode classe) : code enseignant et parties en cours, jamais sur GitHub
+public/jeux/solfege/api/config.php
+public/jeux/solfege/api/data/room-*.php
+public/jeux/solfege/api/data/board-*.php

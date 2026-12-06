@@ -8,6 +8,8 @@ interface IframeGameData {
   height?: number;
   /** Si vrai, n'affiche pas le bouton "Marquer comme terminé" (jeu en libre accès, non noté). */
   hideDoneButton?: boolean;
+  /** Texte d'un lien qui ouvre le jeu seul dans un nouvel onglet (utile pour le projeter au tableau). */
+  openLabel?: string;
 }
 
 export const renderIframeGame: EngineRenderer = (container, rawData, ctx) => {
@@ -20,9 +22,22 @@ export const renderIframeGame: EngineRenderer = (container, rawData, ctx) => {
   frame.src = data.src;
   frame.title = data.title ?? 'Jeu interactif';
   frame.loading = 'lazy';
-  frame.allow = 'autoplay';
+  frame.allow = 'autoplay; fullscreen';
+  frame.allowFullscreen = true;
   frame.style.setProperty('--iframe-h', `${data.height ?? 640}px`);
   wrap.appendChild(frame);
+
+  if (data.openLabel) {
+    const open = document.createElement('p');
+    open.className = 'iframe-game__open';
+    const a = document.createElement('a');
+    a.href = data.src;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = data.openLabel;
+    open.appendChild(a);
+    wrap.appendChild(open);
+  }
 
   if (!data.hideDoneButton) {
     const actions = document.createElement('div');

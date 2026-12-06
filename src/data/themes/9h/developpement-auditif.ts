@@ -4,11 +4,13 @@ const GRADE = '9h';
 const SLUG = 'developpement-auditif';
 const id = (n: number) => `${GRADE}-${SLUG}-${n}`;
 
+// L'exercice 5 « Lecture de notes » est passé dans le thème « Lecture de notes » (9h/lecture-de-notes.ts),
+// avec son identifiant d'origine (progression des élèves).
 const theme: ThemeContent = {
   grade: GRADE,
   slug: SLUG,
   title: 'Développement auditif',
-  description: "Lecture de notes, dictées mélodiques et repérage des éléments de la partition, de la clé de sol à la dictée en do majeur.",
+  description: "Dictées mélodiques et rythmiques, et repérage des éléments de la partition, de la clé de sol à la dictée en do majeur.",
   colorVar: '--color-9h',
   icon: '👂',
   interactive: true,
@@ -84,20 +86,8 @@ const theme: ThemeContent = {
       },
     },
     {
-      id: id(5),
-      number: 5,
-      title: 'Lecture de notes',
-      instructions: 'Observe la note et indique son nom.',
-      engine: 'note-read',
-      data: {
-        count: 10,
-        minStep: -4,
-        maxStep: 9,
-      },
-    },
-    {
       id: id(6),
-      number: 6,
+      number: 5,
       title: 'Évaluation récapitulative',
       instructions: 'Complète cette évaluation récapitulative sur la portée, la gamme et la lecture de notes.',
       engine: 'fill-blank',

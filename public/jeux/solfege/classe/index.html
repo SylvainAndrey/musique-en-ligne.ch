@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mode classe · Jeux de solfège · Musique en ligne</title>
+<link rel="icon" href="../assets/icon.png" type="image/png">
+<script>(function(){try{var s=localStorage.getItem('mel-theme');if(s)document.documentElement.dataset.theme=s}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/mel.css">
+<style>
+.years{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem;margin:1.5rem 0 3rem}
+.year{display:block;padding:1.4rem 1.4rem 1.2rem;border:1px solid var(--color-line,#ddd);border-radius:var(--radius-lg,14px);background:var(--color-bg-raised,var(--color-bg));color:var(--color-ink);text-decoration:none;transition:border-color .15s,transform .15s}
+.year:hover{border-color:var(--color-accent);transform:translateY(-2px)}
+.year b{display:block;font-family:var(--font-display);font-weight:400;font-size:2.2rem;color:var(--color-accent);line-height:1.1}
+.year span{display:block;margin-top:.4rem;color:var(--color-ink-soft);font-size:.95rem}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="site-header__inner">
+    <a href="/" class="site-header__brand">
+      <img src="../assets/logo-full.png" alt="www.musique-en-ligne.ch" class="site-header__logo invert-dark" width="200" height="104">
+    </a>
+  </div>
+</header>
+<main class="page">
+  <div class="container">
+    <section class="hero">
+      <p class="eyebrow">Jeux · Solfège</p>
+      <h1>Mode classe · Jeux de solfège</h1>
+      <p class="lead">Choisis l'année de la classe. Le jeu est projeté au tableau et les élèves répondent avec leur iPad ou leur téléphone.</p>
+    </section>
+    <div class="years"><a class="year" href="../9h/classe/"><b>9H</b><span>9ème Harmos · mode classe</span><span>Rythmes : noires, blanches, soupirs, croches, 4 doubles croches.</span></a>
+      <a class="year" href="../10h/classe/"><b>10H</b><span>10ème Harmos · mode classe</span><span>Rythmes : croches, demi-soupirs, noire pointée et toutes les doubles croches.</span></a>
+      <a class="year" href="../11h/classe/"><b>11H</b><span>11ème Harmos · mode classe</span><span>Rythmes : tout, avec double-croche-double et la mesure à 6/8.</span></a></div>
+  </div>
+</main>
+<script src="../assets/solfege.js"></script>
+</body>
+</html>

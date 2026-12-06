@@ -1,0 +1,10 @@
+# Pas de listing de dossier, pas de cache pour l'API temps réel
+Options -Indexes
+<IfModule mod_headers.c>
+  Header set Cache-Control "no-store, max-age=0"
+</IfModule>
+<Files "config.php">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+</Files>

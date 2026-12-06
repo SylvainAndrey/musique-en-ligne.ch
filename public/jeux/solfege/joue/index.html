@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f4ef">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Rejoindre · Jeux de solfège · Musique en ligne</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icon.png">
+<script>(function(){try{var s=localStorage.getItem('mel-theme');if(s)document.documentElement.dataset.theme=s}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/mel.css">
+<link rel="stylesheet" href="../assets/classe.css">
+</head>
+<body class="player">
+<div class="app">
+  <header class="bar">
+    <a class="bar__brand" href="../index.html" title="Jeux de solfège">
+      <img src="../assets/logo-full.png" alt="www.musique-en-ligne.ch" class="invert-dark" width="200" height="104">
+    </a>
+    <div class="bar__right">
+      <span class="chip" id="meChip" hidden><span id="meName"></span> · <b id="meScore">0</b></span>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Basculer le thème clair/sombre"><span data-icon-light>Clair</span><span data-icon-dark>Sombre</span></button>
+    </div>
+  </header>
+
+  <!-- Rejoindre -->
+  <section class="screen" id="sJoin">
+    <div class="p-center">
+      <p class="eyebrow" style="margin:0">Jeux de solfège · Mode classe</p>
+      <h1 style="font-size:clamp(2rem,9vw,2.8rem)">Rejoindre la partie</h1>
+      <form class="p-form" id="joinForm" autocomplete="off">
+        <label><span>Code affiché au tableau</span><input class="code" id="inCode" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" required></label>
+        <label><span>Ton prénom</span><input id="inName" maxlength="15" autocapitalize="words" autocomplete="given-name" spellcheck="false" required></label>
+        <p class="muted" style="font-size:.85rem;margin:-.4rem 0 0">Ton prénom apparaîtra au tableau.</p>
+        <button class="btn btn-primary" id="joinBtn" type="submit">C'est parti !</button>
+        <p class="err" id="joinErr" style="text-align:center"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- Attente -->
+  <section class="screen" id="sWait" hidden>
+    <div class="p-center">
+      <p class="eyebrow" style="margin:0" id="waitEyebrow">Tu es inscrit·e</p>
+      <div class="p-wait" id="waitTitle"></div>
+      <p class="muted dots" id="waitText">Regarde le tableau, la partie va commencer</p>
+    </div>
+  </section>
+
+  <!-- Question -->
+  <section class="screen" id="sQuestion" hidden>
+    <div class="p-top"><span id="pqNum"></span><span id="pqTime"></span></div>
+    <div class="p-timer"><i id="pqBar"></i></div>
+    <div id="pqBoard"></div>
+    <div id="pqAnswers" style="flex:1;display:flex;flex-direction:column"></div>
+  </section>
+
+  <!-- Réponse envoyée -->
+  <section class="screen" id="sSent" hidden>
+    <div class="p-center">
+      <p class="eyebrow" style="margin:0">Réponse envoyée</p>
+      <div class="p-big" id="sentChoice"></div>
+      <p class="muted dots">On attend les autres</p>
+    </div>
+  </section>
+
+  <!-- Résultat -->
+  <section class="screen" id="sResult" hidden>
+    <div class="p-center">
+      <div class="p-res" id="resBox">
+        <div class="p-big" id="resIcon"></div>
+        <div class="p-wait" id="resTitle"></div>
+        <div id="resSub" style="margin-top:.3rem"></div>
+      </div>
+      <div class="p-stats">
+        <div><b id="resScore">0</b><span>points</span></div>
+        <div><b id="resRank">–</b><span>rang</span></div>
+        <div><b id="resStreak">0</b><span>série</span></div>
+      </div>
+      <p class="muted">Regarde le tableau pour la suite.</p>
+    </div>
+  </section>
+
+  <!-- Fin -->
+  <section class="screen" id="sEnd" hidden>
+    <div class="p-center">
+      <p class="eyebrow" style="margin:0">Partie terminée</p>
+      <div class="p-big" id="endRank"></div>
+      <div class="p-wait" id="endText"></div>
+      <p class="eyebrow" id="endEyebrow" style="margin:1.4rem 0 0;align-self:flex-start"></p>
+      <h3 style="margin:.2rem 0 .4rem;align-self:flex-start" id="endTopTitle">Les 10 meilleurs</h3>
+      <ol class="rank" id="endTop" style="width:100%;text-align:left"></ol>
+      <p class="class-me" id="endClassMe"></p>
+      <div class="actions" style="justify-content:center">
+        <a class="btn btn-ghost" href="../index.html">S'entraîner seul·e</a>
+      </div>
+      <p class="muted" style="font-size:.88rem" id="endNote">Si l'enseignant·e relance une partie, tu y seras automatiquement. Les résultats ne sont pas enregistrés.</p>
+    </div>
+  </section>
+</div>
+
+<script src="../assets/solfege.js"></script>
+<script>
+(function(){
+"use strict";
+const {$,$$,esc,store}=MEL;
+const LETTERS=['A','B','C','D'];
+const KEY='mel-classe-joueur';
+const P={seqLen:0,seq:[],code:null,pid:null,tok:null,name:'',v:0,s:null,lastKey:'',pollT:null,enabledAt:0,localEnd:0,localOpen:0,sent:false,qTime:10};
+
+MEL.keepAwake();
+function show(id){['sJoin','sWait','sQuestion','sSent','sResult','sEnd'].forEach(s=>$('#'+s).hidden=s!==id)}
+function setMe(me){
+  if(!me)return;
+  $('#meChip').hidden=false;$('#meName').textContent=me.name;$('#meScore').textContent=me.score;
+}
+
+/* ---------- Rejoindre ---------- */
+const params=MEL.params;
+if(params.get('reset')==='1'){store.del(KEY);store.del('mel-classe-nom')}
+const saved=store.get(KEY,null);
+$('#inName').value=store.get('mel-classe-nom','');
+if(params.get('c'))$('#inCode').value=params.get('c').replace(/\D/g,'').slice(0,4);
+else if(saved)$('#inCode').value=saved.code;
+$('#inCode').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,4)});
+
+async function join(code,name,pid,tok){
+  $('#joinBtn').disabled=true;$('#joinErr').textContent='';
+  const r=await MEL.api({a:'join',code,first:name,pid,tok});
+  $('#joinBtn').disabled=false;
+  if(!r.ok){
+    $('#joinErr').textContent=r.error||'Impossible de rejoindre.';
+    if(r.status===404||r.status===410)store.del(KEY);
+    show('sJoin');return false;
+  }
+  P.code=code;P.pid=r.pid;P.tok=r.tok;P.name=r.name;P.v=0;P.lastKey='';
+  store.set(KEY,{code,pid:r.pid,tok:r.tok,name:r.name});
+  setMe({name:r.name,score:0});
+  $('#waitTitle').textContent=`Bienvenue, ${r.name} !`;
+  show('sWait');poll();
+  return true;
+}
+$('#joinForm').addEventListener('submit',e=>{
+  e.preventDefault();MEL.audio();
+  const code=$('#inCode').value.trim(),name=$('#inName').value.trim();
+  if(!/^\d{4}$/.test(code)){$('#joinErr').textContent='Le code a 4 chiffres.';return}
+  if(!/^\p{L}[\p{L}'’ -]*$/u.test(name)){$('#joinErr').textContent='Écris ton vrai prénom (lettres seulement).';return}
+  store.set('mel-classe-nom',name);
+  const same=saved&&saved.code===code;
+  join(code,name,same?saved.pid:undefined,same?saved.tok:undefined);
+});
+/* reprise automatique (page rechargée, écran verrouillé…) */
+if(saved&&(!params.get('c')||params.get('c')===saved.code))join(saved.code,store.get('mel-classe-nom',''),saved.pid,saved.tok);
+
+/* ---------- Interrogation du serveur ---------- */
+async function poll(){
+  clearTimeout(P.pollT);
+  if(!P.pid)return;
+  const s=await MEL.api({a:'state',code:P.code,pid:P.pid,tok:P.tok,v:P.v});
+  if(!s.ok){
+    if(s.status===404&&P.s&&P.s.phase==='end'){
+      // partie terminée puis effacée du serveur : le résultat reste affiché sur l'appareil
+      store.del(KEY);P.pid=null;$('#endNote').textContent='Partie terminée. Les résultats ont été effacés.';return;
+    }
+    if(s.status===404||s.status===410||s.status===403){
+      store.del(KEY);P.pid=null;$('#meChip').hidden=true;
+      $('#joinErr').textContent=s.status===404?'La partie est terminée ou a été fermée.':'Tu as été retiré·e de la partie.';
+      show('sJoin');return;
+    }
+    P.pollT=setTimeout(poll,1500);return;
+  }
+  if(!s.same)handle(s);
+  P.pollT=setTimeout(poll,document.hidden?2500:800);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&P.pid)poll()});
+
+function handle(s){
+  P.s=s;P.v=s.v;setMe(s.me);
+  const key=s.phase+':'+s.qi;const changed=key!==P.lastKey;P.lastKey=key;
+  if(s.phase==='lobby'){
+    if(changed){$('#waitEyebrow').textContent='Tu es inscrit·e';$('#waitTitle').textContent=`Bienvenue, ${s.me?s.me.name:''} !`;$('#waitText').textContent='Regarde le tableau, la partie va commencer';show('sWait')}
+  }else if(s.phase==='question'&&s.q.kind==='tape'){
+    if(s.me&&s.me.ans){if(changed||$('#sSent').hidden)showTapeSent()}
+    else if(changed||P.tapeQi!==s.qi)renderTape(s);
+  }else if(s.phase==='question'){
+    if(s.me&&s.me.ans){if(changed||$('#sSent').hidden)showSent(s.me.ans.c,s.q)}
+    else if(changed)renderQuestion(s);
+    const e=performance.now()+s.q.endIn;if(changed||Math.abs(e-P.localEnd)>600)P.localEnd=e;
+  }else if(s.phase==='reveal'){
+    if(changed)renderResult(s);
+  }else if(s.phase==='end'){
+    if(changed)renderEnd(s);
+  }
+}
+
+/* ---------- Question ---------- */
+function renderQuestion(s){
+  const q=s.q;P.sent=false;P.qTime=q.time;
+  P.localOpen=performance.now()+Math.max(0,q.openIn);P.localEnd=performance.now()+q.endIn;
+  $('#pqNum').innerHTML=`Question <b>${s.qi+1}</b> / ${s.cfg.n}`;
+  const box=$('#pqAnswers');
+  P.seqLen=q.kind==='notes'&&q.pub.len>1?q.pub.len:0;P.seq=[];
+  if(P.seqLen){
+    drawSeq();
+    box.innerHTML='<div class="p-notes">'+MEL.NAMES.map((n,i)=>`<button type="button" data-c="${i}">${n}</button>`).join('')+'</div>';
+  }else if(q.kind==='notes'){
+    $('#pqBoard').innerHTML=q.pub.step!=null?`<div class="p-board">${MEL.staffSVG({clef:q.pub.clef,step:q.pub.step,W:360,L:12})}</div>`:'';
+    box.innerHTML='<div class="p-notes">'+MEL.NAMES.map((n,i)=>`<button type="button" data-c="${i}">${n}</button>`).join('')+'</div>';
+  }else{
+    $('#pqBoard').innerHTML='';
+    const showR=!!s.cfg.show;
+    box.innerHTML=`<div class="p-rhythm${showR?' show':''}">`+q.pub.options.map((cells,i)=>
+      `<button type="button" class="c${i}" data-c="${i}" aria-label="Rythme ${LETTERS[i]}"><span class="L">${LETTERS[i]}</span>${showR?`<span class="mini mus">${MEL.rhythmSVG(cells,{W:600,H:110,L:13,timeSig:false,beats:q.pub.nb||4,bar:q.pub.bar}).html}</span>`:''}</button>`).join('')+'</div>';
+  }
+  show('sQuestion');
+  const btns=$$('#pqAnswers button');
+  const open=()=>{btns.forEach(b=>b.disabled=false);P.enabledAt=performance.now()};
+  if(q.openIn>0){btns.forEach(b=>b.disabled=true);setTimeout(open,q.openIn)}else open();
+}
+/* suite de notes : cases à remplir dans l'ordre (et portée si l'enseignant·e l'affiche) */
+function drawSeq(){
+  const q=P.s.q,n=P.seqLen,cur=P.seq.length;
+  let h='';
+  if(q.pub.steps)h+=`<div class="p-board">${MEL.staffSeqSVG({clef:q.pub.clef,steps:q.pub.steps,bar:q.pub.bar,L:12,cur:cur<n?cur:-1,labels:q.pub.steps.map((x,i)=>i<cur?MEL.NAMES[P.seq[i]]:null)})}</div>`;
+  h+=`<p class="p-seqhint">${cur<n?`Note ${cur+1} sur ${n}, de gauche à droite`:'Envoi…'}</p><div class="p-slots">`+
+    Array.from({length:n},(_,i)=>`<span class="${i===cur?'cur':''}${i<cur?' set':''}">${i<cur?esc(MEL.NAMES[P.seq[i]]):i+1}</span>`).join('')+
+    `<button type="button" class="p-undo" id="pqUndo" aria-label="Effacer la dernière note"${cur?'':' disabled'}>⌫</button></div>`;
+  $('#pqBoard').innerHTML=h;
+}
+$('#pqBoard').addEventListener('click',e=>{
+  if(!e.target.closest('#pqUndo')||P.sent||!P.seq.length)return;
+  P.seq.pop();drawSeq();
+});
+$('#pqAnswers').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-c]');if(!b||b.disabled||P.sent)return;
+  if(P.seqLen){
+    P.seq.push(+b.dataset.c);if(navigator.vibrate)navigator.vibrate(12);
+    drawSeq();
+    if(P.seq.length<P.seqLen)return;
+  }
+  P.sent=true;
+  const c=P.seqLen?P.seq.slice():+b.dataset.c,ms=Math.round(performance.now()-P.enabledAt),s=P.s;
+  if(navigator.vibrate)navigator.vibrate(25);
+  showSent(c,s.q);
+  const r=await MEL.api({a:'answer',code:P.code,pid:P.pid,tok:P.tok,qi:s.qi,c,ms});
+  if(r.ok&&r.late)$('#sSent .dots').textContent='Trop tard pour cette question';
+  poll();
+});
+function showSent(c,q){
+  P.sent=true;
+  $('#sentChoice').innerHTML=Array.isArray(c)?`<span class="seqsent">${c.map(x=>esc(MEL.NAMES[x])).join(' · ')}</span>`:q.kind==='notes'?esc(MEL.NAMES[c]):`<span class="letter c${c}" style="width:5rem;height:5rem;font-size:2.6rem">${LETTERS[c]}</span>`;
+  $('#sSent .dots').textContent='On attend les autres';
+  show('sSent');
+}
+/* ---------- Rythme à taper ----------
+   Le décompte et la mesure suivent l'heure du serveur (MEL.clock), comme le tableau.
+   Chaque frappe sonne aussitôt comme des claves ; à la fin de la mesure, les frappes partent au serveur. */
+/* polyrythmie : chaque élève joue la voix de son groupe */
+function myVoice(s){const q=s.q,g=q.pub.cells2&&s.me&&s.me.grp===1?1:0;return {g,poly:!!q.pub.cells2,cells:g?q.pub.cells2:q.pub.cells}}
+function tapeT(q){const open=MEL.clock.toLocal(q.openAt);return {open,start:open+q.pub.pre*q.pub.beat,beat:q.pub.beat}}
+function renderTape(s){
+  const q=s.q,mv=myVoice(s),cells=mv.cells;
+  P.tapeQi=s.qi;P.taps=[];P.sent=false;P.tapeSentAt=0;
+  $('#pqNum').innerHTML=`Rythme <b>${q.pub.idx||s.qi+1}</b> / ${s.cfg.n}`+(q.pub.retry?' · nouvel essai':'');$('#pqTime').textContent='';
+  $('#pqBar').style.transform='scaleX(0)';
+  P.tapeView=MEL.rhythmLines(cells,{W:600,H:120,L:13,cursor:true,bar:q.pub.bar,sig:q.pub.sig,ariaLabel:'Rythme à taper'});P.tapeOn=MEL.onsets(cells);
+  const grp=mv.poly?`<div class="p-grp g${mv.g+1}">Tu joues le <b>groupe ${mv.g+1}</b> (G${mv.g+1} au tableau)</div>`:'';
+  $('#pqBoard').innerHTML=`${grp}<div class="p-board p-tapeboard" id="ptLines">${P.tapeView.html}</div>`;
+  $('#pqAnswers').innerHTML=`<button type="button" class="p-pad" id="pad" aria-label="Zone de frappe : tape ici le rythme">
+    <span class="p-padtag">Zone de frappe</span>
+    <span class="p-padring"><span class="p-padcount" id="padCount"></span><span class="p-padhand" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="100%" height="100%"><path fill="currentColor" d="M9 11.2V5.5a1.5 1.5 0 0 1 3 0v4.3l4.6 1a2 2 0 0 1 1.6 2.2l-.6 5A3 3 0 0 1 14.6 21H11a3 3 0 0 1-2.4-1.2l-3.3-4.5a1.4 1.4 0 0 1 2-2z"/></svg></span></span>
+    <span class="p-padlbl" id="padLbl">Prépare-toi…</span>
+    <span class="p-padsub">Tape ici avec un doigt, n'importe où dans le cadre</span></button>`;
+  show('sQuestion');
+  const pad=$('#pad');
+  pad.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    const ac=MEL.audio();if(ac)MEL.clave(ac.currentTime);
+    if(P.sent||P.tapeQi!==P.s.qi)return;
+    const q=P.s.q,T=tapeT(q),pn=performance.now(),ts=Math.abs(e.timeStamp-pn)<1000?e.timeStamp:pn; // timeStamp : même base que performance.now() (sinon on prend l'instant présent)
+    P.taps.push(Math.round(MEL.clock.toServer(ts)-MEL.clock.toServer(T.start)));
+    pad.classList.remove('hit');void pad.offsetWidth;pad.classList.add('hit');
+    if(navigator.vibrate)navigator.vibrate(8);
+  });
+  pad.addEventListener('contextmenu',e=>e.preventDefault());
+}
+async function sendTaps(){
+  if(P.sent)return;P.sent=true;
+  const s=P.s;
+  const r=await MEL.api({a:'answer',code:P.code,pid:P.pid,tok:P.tok,qi:s.qi,c:P.taps,ms:0});
+  showTapeSent(r.ok&&r.late);
+  poll();
+}
+function showTapeSent(late){
+  P.sent=true;
+  $('#sentChoice').innerHTML=`<span class="seqsent">${late?'Trop tard pour ce rythme':(P.taps&&P.taps.length?P.taps.length+' frappes envoyées':'Rythme terminé')}</span>`;
+  $('#sSent .dots').textContent='Regarde le tableau';
+  show('sSent');
+}
+(function tapeLoop(){
+  const s=P.s;
+  if(s&&s.phase==='question'&&s.q.kind==='tape'&&!$('#sQuestion').hidden&&$('#pad')){
+    const q=s.q,T=tapeT(q),b=(performance.now()-T.open)/T.beat,pre=q.pub.pre,nb=q.pub.nb||4;
+    let lbl,count='',x=null;
+    if(b<0)lbl='Prépare-toi…';
+    else if(b<pre){lbl='Prêt·e ?';count=Math.floor(b)+1}
+    else if(b<pre+nb){lbl='Tape !';x=b-pre}
+    else lbl='Envoi…';
+    $('#padLbl').textContent=lbl;$('#padCount').textContent=count;
+    const pad=$('#pad');pad.classList.toggle('go',b>=pre&&b<pre+nb);pad.classList.toggle('ready',b>=0&&b<pre);
+    pad.classList.toggle('beat',b>=0&&b<pre+nb&&(b%1)<0.12);
+    MEL.rhythmCursor($('#ptLines'),P.tapeView,P.tapeOn,x);
+    $('#pqBar').style.transform=`scaleX(${Math.max(0,Math.min(1,b/(pre+nb)))})`;
+    if(b>=pre+nb+0.7&&!P.sent)sendTaps();
+  }
+  requestAnimationFrame(tapeLoop);
+})();
+
+/* barre de temps */
+(function loop(){
+  const s=P.s;
+  if(s&&s.phase==='question'&&s.q.kind!=='tape'&&!$('#sQuestion').hidden){
+    const now=performance.now();
+    if(now<P.localOpen){$('#pqTime').textContent='Écoute le rythme…';$('#pqBar').style.transform='scaleX(1)'}
+    else{const left=Math.max(0,(P.localEnd-now)/1000);$('#pqTime').innerHTML=`<b>${Math.ceil(left)}</b> s`;$('#pqBar').style.transform=`scaleX(${Math.min(1,left/P.qTime)})`}
+  }
+  requestAnimationFrame(loop);
+})();
+
+/* ---------- Résultat ---------- */
+function renderResult(s){
+  const me=s.me||{},a=me.ans,q=s.q;
+  if(q.kind==='tape'){renderTapeResult(s);return}
+  const right=q.seq?q.seq.map(x=>MEL.NAMES[x]).join(' · '):q.kind==='notes'?MEL.NAMES[q.ans]:'le rythme '+LETTERS[q.ans];
+  const box=$('#resBox');
+  if(a&&a.ok){
+    box.className='p-res ok';$('#resIcon').textContent='✓';$('#resTitle').textContent='Bravo !';
+    $('#resSub').textContent=`+${a.pts} points`+(me.streak>=2?` · série de ${me.streak}`:'');
+    MEL.chime(true);if(navigator.vibrate)navigator.vibrate([20,40,20]);
+  }else if(a&&q.seq&&a.k>0){
+    box.className='p-res part';$('#resIcon').textContent='½';$('#resTitle').textContent=`${a.k} note${a.k>1?'s':''} juste${a.k>1?'s':''} sur ${q.seq.length}`;
+    $('#resSub').textContent=`+${a.pts} points · la suite était : ${right}`;
+    MEL.chime(true);
+  }else if(a){
+    box.className='p-res bad';$('#resIcon').textContent='✗';$('#resTitle').textContent='Raté…';
+    $('#resSub').textContent=`La réponse était : ${right}`;
+    MEL.chime(false);if(navigator.vibrate)navigator.vibrate(120);
+  }else{
+    box.className='p-res none';$('#resIcon').textContent='⏱';$('#resTitle').textContent='Temps écoulé';
+    $('#resSub').textContent=`La réponse était : ${right}`;
+  }
+  $('#resScore').textContent=me.score||0;
+  $('#resRank').textContent=me.rank?me.rank+(me.rank===1?'er':'e'):'–';
+  $('#resStreak').textContent=me.streak||0;
+  show('sResult');
+}
+
+function renderTapeResult(s){
+  const me=s.me||{},a=me.ans,q=s.q,box=$('#resBox');
+  if(a){
+    const acc=a.acc||0;
+    box.className='p-res '+(acc>=80?'ok':acc>=50?'part':'bad');
+    $('#resIcon').textContent=acc>=80?'✓':acc>=50?'~':'✗';
+    $('#resTitle').textContent=`Précision : ${acc} %`;
+    const mv=myVoice(s);
+    const svg=MEL.rhythmLines(mv.cells,{W:600,H:130,L:13,bar:q.pub.bar,sig:q.pub.sig,states:a.st||[],taps:a.marks||[]}).html;
+    const miss=(a.st||[]).filter(x=>x==='miss').length;
+    $('#resSub').innerHTML=`+${a.pts} points${miss?` · ${miss} note${miss>1?'s':''} manquée${miss>1?'s':''}`:''}<div class="p-tapres">${svg}</div><small>Les traits sous la ligne montrent tes frappes.</small>`;
+    if(acc>=80){MEL.chime(true);if(navigator.vibrate)navigator.vibrate([20,40,20])}else MEL.chime(false);
+  }else{
+    box.className='p-res none';$('#resIcon').textContent='⏱';$('#resTitle').textContent='Pas de frappes reçues';
+    $('#resSub').textContent='Tape dans la zone de frappe pendant le rythme.';
+  }
+  $('#resScore').textContent=me.score||0;
+  $('#resRank').textContent=me.rank?me.rank+(me.rank===1?'er':'e'):'–';
+  $('#resStreak').textContent=me.streak||0;
+  show('sResult');
+}
+
+/* ---------- Fin ---------- */
+function renderEnd(s){
+  const me=s.me||{};
+  $('#endRank').textContent=me.rank?me.rank+(me.rank===1?'er':'e'):'';
+  $('#endText').textContent=`${me.score||0} points`+(me.rank===1?' · bravo, tu gagnes la partie !':me.rank&&me.rank<=3?' · sur le podium !':'');
+    $('#endEyebrow').textContent='Cette partie';$('#endTopTitle').textContent='Les 10 meilleurs';$('#endClassMe').textContent='';
+    $('#endTop').innerHTML=(s.top||[]).map(x=>`<li${x.name===me.name?' class="me"':''}><span class="pos">${x.rank}</span><span class="nm">${esc(x.name)}</span><span class="sc">${x.score}</span></li>`).join('');
+  $('#endNote').textContent='Si l\'enseignant·e relance une partie, tu y seras automatiquement. Les résultats ne sont pas enregistrés.';
+  show('sEnd');
+}
+})();
+</script>
+</body>
+</html>

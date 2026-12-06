@@ -1,6 +1,6 @@
 import type { ThemeContent } from '../../types';
 
-// Sous-thème de « Jeux » (9H) : une version du jeu « C'est le vent » par classe du Cycle d'orientation de la Glane.
+// Sous-thème de « Pratique instrumentale » (9H), venu de « Jeux » (identifiants d'origine conservés) : une version du jeu « C'est le vent » par classe du Cycle d'orientation de la Glane.
 // Chaque jeu est un fichier autonome dans public/jeux/cest-le-vent-<classe>/index.html.
 const GRADE = '9h';
 const SLUG = 'cycle-d-orientation-de-la-glane';
@@ -9,7 +9,7 @@ const id = (classe: string) => `${GRADE}-${SLUG}-${classe}`;
 const theme: ThemeContent = {
   grade: GRADE,
   slug: SLUG,
-  parent: 'jeux',
+  parent: 'pratique-instrumentale',
   order: 1,
   title: "Cycle d'orientation de la Glane",
   description: "« C'est le vent » de Jean Naty-Boyer.",

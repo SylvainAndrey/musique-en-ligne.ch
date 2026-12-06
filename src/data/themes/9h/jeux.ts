@@ -2,8 +2,9 @@ import type { ThemeContent } from '../../types';
 
 const GRADE = '9h';
 const SLUG = 'jeux';
-const id = (n: number) => `${GRADE}-${SLUG}-${n}`;
 
+// Le jeu « Interstellar » et le sous-thème « Cycle d'orientation de la Glane » sont passés dans
+// « Pratique instrumentale ». Les compétitions pour toute la classe sont des sous-thèmes (competition-*.ts).
 const theme: ThemeContent = {
   grade: GRADE,
   slug: SLUG,
@@ -13,25 +14,11 @@ const theme: ThemeContent = {
   icon: '🎮',
   interactive: true,
   intro:
-    "Rejoue les morceaux travaillés en classe sous la forme d'un jeu rythmique : choisis ta voix, touche la bonne lame au bon moment et vise le meilleur score possible.",
+    "Des compétitions pour toute la classe : le jeu est projeté au tableau et chaque élève répond en direct avec son iPad ou son téléphone. Les morceaux à rejouer (Interstellar, « C'est le vent ») se trouvent dans « Pratique instrumentale ».",
   heroImage: '/images/themes/9h-jeux.svg',
   hideExercisesHeading: true,
   sections: [],
-  exercises: [
-    {
-      id: id(1),
-      number: 1,
-      title: 'Interstellar : Day One - Hans Zimmer. Arr : Sylvain Andrey',
-      instructions:
-        'Choisis ta voix (l’un des trois xylophones, la main droite ou la main gauche du piano, ou la guitare basse) et touche la bonne touche au bon moment pour jouer le morceau en rythme.',
-      engine: 'iframe-game',
-      data: {
-        src: '/jeux/interstellar-day-one/index.html',
-        title: 'Jeu — Interstellar : Day One',
-        height: 640,
-      },
-    },
-  ],
+  exercises: [],
 };
 
 export default theme;

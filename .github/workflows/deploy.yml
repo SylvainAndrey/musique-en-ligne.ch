@@ -43,6 +43,18 @@ jobs:
       - name: Installer les dépendances
         run: npm ci
 
+      # Code enseignant du mode classe des jeux de solfège : il n'est pas sur GitHub (dépôt public).
+      # Secret MEL_TEACHER_PIN (chiffres et lettres). Sans ce secret, le fichier déjà présent sur
+      # le serveur est conservé (rien n'y est jamais supprimé).
+      - name: Code enseignant (jeux de solfège)
+        env:
+          MEL_TEACHER_PIN: ${{ secrets.MEL_TEACHER_PIN }}
+        run: |
+          if [ -n "$MEL_TEACHER_PIN" ]; then
+            echo "$MEL_TEACHER_PIN" | grep -Eq '^[A-Za-z0-9]{4,32}$' || { echo "MEL_TEACHER_PIN : chiffres et lettres seulement (4 à 32)"; exit 1; }
+            printf "<?php\nreturn ['teacher_pin' => '%s'];\n" "$MEL_TEACHER_PIN" > public/jeux/solfege/api/config.php
+          fi
+
       - name: Construire le site
         run: npm run build
 
