@@ -45,8 +45,7 @@ const ids = exerciseIds(theme);
   </section>
 
   {children.length > 0 && (
-    <section class="container">
-      <h2 class="section-title"><span class="index-number">01</span> Sous-thèmes</h2>
+    <section class="container" aria-label="Sous-thèmes">
       <div class="subtheme-list">
         {children.map((child, i) => <ThemeCard theme={child} index={i + 1} />)}
       </div>
