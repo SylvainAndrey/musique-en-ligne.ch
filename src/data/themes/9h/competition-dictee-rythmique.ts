@@ -11,8 +11,8 @@ const theme: ThemeContent = {
   slug: SLUG,
   parent: 'jeux',
   order: 2,
-  title: 'Compétition de dictée rythmique',
-  description: "Toute la classe reconnaît le rythme joué parmi quatre.",
+  title: 'Compétition de dictées rythmiques',
+  description: "Toute la classe reconnaît le rythme joué parmi quatre autres.",
   colorVar: '--color-9h',
   icon: '🏆',
   interactive: true,
@@ -25,13 +25,13 @@ const theme: ThemeContent = {
     {
       id: id(1),
       number: 1,
-      title: 'Compétition de dictée rythmique',
+      title: 'Compétition de dictées rythmiques',
       instructions:
         "Réservé à l'enseignant·e : indique la classe et le code enseignant, puis crée la partie et projette-la au tableau. Les élèves rejoignent avec le QR code ou sur musique-en-ligne.ch/jouer, avec leur prénom. Aucun résultat n'est enregistré.",
       engine: 'iframe-game',
       data: {
         src: '/jeux/solfege/9h/classe/index.html?jeu=rythme',
-        title: 'Jeu pour toute la classe — Compétition de dictée rythmique',
+        title: 'Jeu pour toute la classe — Compétition de dictées rythmiques',
         height: 760,
         hideDoneButton: true,
         openLabel: 'Ouvrir le jeu en grand ↗',

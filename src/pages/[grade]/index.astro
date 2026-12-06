@@ -12,8 +12,11 @@ const { grade } = Astro.props as { grade: Grade };
 // Ordre fixe pour certains thèmes structurants ; les autres suivent l'ordre alphabétique.
 const THEME_PRIORITY: Record<string, number> = {
   'decouverte-du-langage-musical': 0,
-  'jeux': 1,
-  'bucket-drumming': 2,
+  'pratique-instrumentale': 1,
+  'rythme': 2,
+  'lecture-de-notes': 3,
+  'jeux': 4,
+  'bucket-drumming': 5,
 };
 const gradeThemes = getThemesByGrade(grade).sort((a, b) => {
   const pa = THEME_PRIORITY[a.slug];
