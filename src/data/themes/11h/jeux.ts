@@ -1,7 +1,7 @@
 import type { ThemeContent } from '../../types';
 
-// Page d'accueil du thème : sous-thèmes « Jeu musical sur Interstellar » (jeu-musical-no-time-for-caution.ts)
-// et « Escape Game musical » (escape-game-musical.ts).
+// Page d'accueil du thème : compétitions pour toute la classe (competition-*.ts) et « Escape Game musical »
+// (escape-game-musical.ts). Le jeu « No Time For Caution » est passé dans « Pratique instrumentale ».
 
 const GRADE = '11h';
 const SLUG = 'jeux';
@@ -15,7 +15,7 @@ const theme: ThemeContent = {
   icon: '🎮',
   interactive: true,
   intro:
-    "Deux façons de jouer avec la musique : rejoue « No Time For Caution », tiré de la musique du film Interstellar, sous la forme d'un jeu rythmique, ou relève en groupe les défis de l'escape game musical en résolvant des énigmes pour trouver codes secrets et mots de passe.",
+    "Des compétitions pour toute la classe : le jeu est projeté au tableau et chaque élève répond en direct avec son iPad ou son téléphone. Relève aussi en groupe les défis de l'escape game musical en résolvant des énigmes pour trouver codes secrets et mots de passe. Le morceau à rejouer (« No Time For Caution ») se trouve dans « Pratique instrumentale ».",
   heroImage: '/images/themes/11h-jeux.svg',
   hideExercisesHeading: true,
   sections: [],

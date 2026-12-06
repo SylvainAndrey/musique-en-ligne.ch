@@ -8,7 +8,7 @@ const theme: ThemeContent = {
   grade: GRADE,
   slug: SLUG,
   title: 'Pratique instrumentale',
-  description: 'Un clavier de piano virtuel pour exercer chez toi les morceaux travaillés en classe.',
+  description: 'Un clavier de piano virtuel et des jeux pour exercer chez toi les morceaux travaillés en classe.',
   colorVar: '--color-11h',
   icon: '🎹',
   interactive: true,

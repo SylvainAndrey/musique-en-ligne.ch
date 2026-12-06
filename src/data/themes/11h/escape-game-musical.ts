@@ -12,7 +12,7 @@ const theme: ThemeContent = {
   grade: GRADE,
   slug: SLUG,
   parent: 'jeux',
-  order: 2,
+  order: 4,
   title: 'Escape Game musical',
   description: 'Sept énigmes musicales à résoudre en groupe pour trouver codes secrets et mots de passe.',
   colorVar: '--color-11h',

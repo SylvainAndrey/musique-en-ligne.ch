@@ -8,7 +8,7 @@ const theme: ThemeContent = {
   grade: GRADE,
   slug: SLUG,
   title: 'Pratique instrumentale',
-  description: 'Un clavier de piano virtuel pour exercer chez toi les morceaux travaillés en classe.',
+  description: 'Un clavier de piano virtuel et des jeux pour exercer chez toi les morceaux travaillés en classe.',
   colorVar: '--color-10h',
   icon: '🎹',
   interactive: true,
@@ -27,6 +27,19 @@ const theme: ThemeContent = {
       data: {
         items: [],
         hideDoneButton: true,
+      },
+    },
+    {
+      id: `${GRADE}-jeux-1`, // identifiant d'origine (thème « Jeux »), pour la progression des élèves
+      number: 2,
+      title: 'Star Wars',
+      instructions:
+        'Choisis ta voix (l’un des trois xylophones, la main droite ou la main gauche du piano, ou la guitare basse) et touche la bonne touche au bon moment pour jouer le morceau en rythme.',
+      engine: 'iframe-game',
+      data: {
+        src: '/jeux/star-wars/index.html',
+        title: 'Jeu — Star Wars',
+        height: 640,
       },
     },
   ],

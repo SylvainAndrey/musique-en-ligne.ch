@@ -1,13 +1,13 @@
 import type { ThemeContent } from '../../types';
 
-// Sous-thème de « Jeux » (11H). Identifiant d'origine conservé (progression des élèves).
+// Sous-thème de « Pratique instrumentale » (11H), venu de « Jeux ». Identifiant d'origine conservé (progression des élèves).
 const GRADE = '11h';
 const id = (n: number) => `${GRADE}-jeux-${n}`;
 
 const theme: ThemeContent = {
   grade: GRADE,
   slug: 'jeu-musical-no-time-for-caution',
-  parent: 'jeux',
+  parent: 'pratique-instrumentale',
   order: 1,
   title: 'Jeu musical sur Interstellar « No Time For Caution »',
   description: 'Joue en rythme « No Time For Caution » de Hans Zimmer, arrangé par Sylvain Andrey.',

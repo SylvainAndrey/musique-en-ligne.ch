@@ -5,6 +5,8 @@ import type { ThemeContent } from '../../types';
 const GRADE = '10h';
 const SLUG = 'alterations-et-gammes';
 const id = (n: number) => `${GRADE}-${SLUG}-${n}`;
+// Exercices venus de « Développement auditif » : identifiants d'origine (progression des élèves).
+const DA = (n: number) => `${GRADE}-developpement-auditif-${n}`;
 const IMG = '/images/10h-alterations-et-gammes';
 
 const INTERVAL_OPTIONS = ['1 ton', '½ ton'];
@@ -288,6 +290,53 @@ const theme: ThemeContent = {
               ],
             },
           },
+        ],
+      },
+    },
+    {
+      id: DA(7), // venu de Développement auditif
+      number: 13,
+      title: 'Fa',
+      instructions: 'Réponds à ces questions sur la gamme de fa majeur.',
+      engine: 'mcq',
+      data: {
+        items: [
+          { question: 'Quelle note de la gamme de fa majeur est altérée ?', options: ['Si bémol', 'Fa dièse', 'Mi bémol'], correctIndex: 0 },
+          { question: 'Entre La et Si bémol, y a-t-il un ton ou un demi-ton ?', options: ['Un ton', 'Un demi-ton'], correctIndex: 1 },
+          { question: 'Entre Mi et Fa (dans cette gamme), y a-t-il un ton ou un demi-ton ?', options: ['Un ton', 'Un demi-ton'], correctIndex: 1 },
+        ],
+      },
+    },
+    {
+      id: DA(9), // venu de Développement auditif
+      number: 14,
+      title: 'Répare la gamme',
+      instructions:
+        "Ces sept gammes majeures (de do à si) sont affichées sans altération. Glisse les dièses ou les bémols au bon endroit, juste avant chaque note, pour reconstituer une gamme majeure correcte. Le rapport de tons et de demi-tons nécessaire pour construire une gamme majeure (1 ton, 1 ton, 1 demi-ton, 1 ton, 1 ton, 1 ton, 1 demi-ton) est indiqué en dessous de chaque portée, entre les notes.",
+      engine: 'scale-fix',
+      data: {
+        roots: ['Do', 'Ré', 'Mi', 'Fa', 'Sol', 'La', 'Si'],
+        octaveShifts: { Do: -1, Ré: -1 },
+      },
+    },
+    {
+      id: DA(10), // venu de Développement auditif
+      number: 15,
+      title: 'Évaluation récapitulative',
+      instructions: 'Réponds à ces 10 questions pour vérifier ce que tu as retenu sur les altérations et les gammes.',
+      engine: 'mcq',
+      data: {
+        items: [
+          { question: 'Quelle altération monte une note d’un demi-ton ?', options: ['Bémol', 'Dièse', 'Bécarre'], correctIndex: 1 },
+          { question: 'Quelle altération baisse une note d’un demi-ton ?', options: ['Bémol', 'Dièse', 'Bécarre'], correctIndex: 0 },
+          { question: 'Quelle altération annule un dièse ou un bémol ?', options: ['Bécarre', 'Dièse', 'Bémol'], correctIndex: 0 },
+          { question: 'Do dièse et Ré bémol désignent-ils la même touche noire du piano ?', options: ['Oui', 'Non'], correctIndex: 0 },
+          { question: 'Quelle note de la gamme de sol majeur est altérée ?', options: ['Fa dièse', 'Do dièse', 'Si bémol'], correctIndex: 0 },
+          { question: 'Quelle note de la gamme de fa majeur est altérée ?', options: ['Si bémol', 'Fa dièse', 'Mi bémol'], correctIndex: 0 },
+          { question: 'Dans la gamme de sol majeur, entre Sol et La, y a-t-il un ton ou un demi-ton ?', options: ['Un ton', 'Un demi-ton'], correctIndex: 0 },
+          { question: 'Dans la gamme de sol majeur, entre Si et Do, y a-t-il un ton ou un demi-ton ?', options: ['Un ton', 'Un demi-ton'], correctIndex: 1 },
+          { question: 'Une gamme majeure sonne plutôt...', options: ['Joyeuse', 'Triste', 'Neutre'], correctIndex: 0 },
+          { question: 'Une gamme mineure sonne plutôt...', options: ['Joyeuse', 'Triste', 'Neutre'], correctIndex: 1 },
         ],
       },
     },

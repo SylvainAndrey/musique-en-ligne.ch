@@ -4,11 +4,14 @@ const GRADE = '10h';
 const SLUG = 'developpement-auditif';
 const id = (n: number) => `${GRADE}-${SLUG}-${n}`;
 
+// Exercices déplacés (identifiants d'origine conservés, pour la progression des élèves) :
+// « Lecture de notes » → thème Lecture de notes ; « Fa », « Répare la gamme » et l'évaluation
+// récapitulative → Découverte du langage musical › Altérations et gammes.
 const theme: ThemeContent = {
   grade: GRADE,
   slug: SLUG,
   title: 'Développement auditif',
-  description: 'Altérations, tonalités majeures et mineures, dictées mélodiques.',
+  description: 'Altérations, tonalités majeures et mineures, dictées mélodiques et rythmiques.',
   colorVar: '--color-10h',
   icon: '👂',
   interactive: true,
@@ -33,20 +36,8 @@ const theme: ThemeContent = {
       },
     },
     {
-      id: id(2),
-      number: 2,
-      title: 'Lecture de notes',
-      instructions: 'Observe la note et indique son nom.',
-      engine: 'note-read',
-      data: {
-        count: 10,
-        minStep: -4,
-        maxStep: 9,
-      },
-    },
-    {
       id: id(3),
-      number: 3,
+      number: 2,
       title: 'À la pêche aux altérations',
       instructions: 'Associe chaque note altérée à la touche du piano correspondante.',
       engine: 'matching',
@@ -61,7 +52,7 @@ const theme: ThemeContent = {
     },
     {
       id: id(4),
-      number: 4,
+      number: 3,
       title: 'Relevés de mélodies au piano',
       instructions: 'Écoute les extraits suivants et essaie de reproduire la mélodie (le thème) sur le clavier de piano virtuel ci-dessous.',
       engine: 'piano-along',
@@ -78,7 +69,7 @@ const theme: ThemeContent = {
     },
     {
       id: id(5),
-      number: 5,
+      number: 4,
       title: "Hymne à la joie",
       instructions: "Écoute chaque paire de notes du début de l'Hymne à la joie (9e symphonie de Beethoven) et indique s'il s'agit d'un ton ou d'un demi-ton.",
       engine: 'mcq',
@@ -94,7 +85,7 @@ const theme: ThemeContent = {
     },
     {
       id: id(6),
-      number: 6,
+      number: 5,
       title: 'Montée en gamme',
       instructions: 'Réponds à ces questions sur la gamme de sol majeur.',
       engine: 'mcq',
@@ -107,22 +98,8 @@ const theme: ThemeContent = {
       },
     },
     {
-      id: id(7),
-      number: 7,
-      title: 'Fa',
-      instructions: 'Réponds à ces questions sur la gamme de fa majeur.',
-      engine: 'mcq',
-      data: {
-        items: [
-          { question: 'Quelle note de la gamme de fa majeur est altérée ?', options: ['Si bémol', 'Fa dièse', 'Mi bémol'], correctIndex: 0 },
-          { question: 'Entre La et Si bémol, y a-t-il un ton ou un demi-ton ?', options: ['Un ton', 'Un demi-ton'], correctIndex: 1 },
-          { question: 'Entre Mi et Fa (dans cette gamme), y a-t-il un ton ou un demi-ton ?', options: ['Un ton', 'Un demi-ton'], correctIndex: 1 },
-        ],
-      },
-    },
-    {
       id: id(8),
-      number: 8,
+      number: 6,
       title: 'Majeur ou mineur ?',
       instructions:
         "Écoute chaque accord (joué avec ses 3 notes en même temps) et indique s'il sonne plutôt majeur (joyeux) ou mineur (triste). Les accords changent à chaque rafraîchissement de la page : tu peux t'entraîner plusieurs fois de suite.",
@@ -143,41 +120,6 @@ const theme: ThemeContent = {
             { label: 'Do mineur', chord: ['do4', 'mi4b', 'sol4'], isMajor: false },
           ],
         },
-      },
-    },
-    {
-      id: id(9),
-      number: 9,
-      title: 'Répare la gamme',
-      instructions:
-        "Ces sept gammes majeures (de do à si) sont affichées sans altération. Glisse les dièses ou les bémols au bon endroit, juste avant chaque note, pour reconstituer une gamme majeure correcte. Le rapport de tons et de demi-tons nécessaire pour construire une gamme majeure (1 ton, 1 ton, 1 demi-ton, 1 ton, 1 ton, 1 ton, 1 demi-ton) est indiqué en dessous de chaque portée, entre les notes.",
-      engine: 'scale-fix',
-      data: {
-        roots: ['Do', 'Ré', 'Mi', 'Fa', 'Sol', 'La', 'Si'],
-        octaveShifts: { Do: -1, Ré: -1 },
-      },
-    },
-    {
-      id: id(10),
-      number: 10,
-      title: 'Évaluation récapitulative',
-      instructions: 'Réponds à ces 12 questions pour vérifier ce que tu as retenu sur les altérations, les gammes et les accords.',
-      engine: 'mcq',
-      data: {
-        items: [
-          { question: 'Quelle altération monte une note d’un demi-ton ?', options: ['Bémol', 'Dièse', 'Bécarre'], correctIndex: 1 },
-          { question: 'Quelle altération baisse une note d’un demi-ton ?', options: ['Bémol', 'Dièse', 'Bécarre'], correctIndex: 0 },
-          { question: 'Quelle altération annule un dièse ou un bémol ?', options: ['Bécarre', 'Dièse', 'Bémol'], correctIndex: 0 },
-          { question: 'Do dièse et Ré bémol désignent-ils la même touche noire du piano ?', options: ['Oui', 'Non'], correctIndex: 0 },
-          { question: 'Quelle note de la gamme de sol majeur est altérée ?', options: ['Fa dièse', 'Do dièse', 'Si bémol'], correctIndex: 0 },
-          { question: 'Quelle note de la gamme de fa majeur est altérée ?', options: ['Si bémol', 'Fa dièse', 'Mi bémol'], correctIndex: 0 },
-          { question: 'Dans la gamme de sol majeur, entre Sol et La, y a-t-il un ton ou un demi-ton ?', options: ['Un ton', 'Un demi-ton'], correctIndex: 0 },
-          { question: 'Dans la gamme de sol majeur, entre Si et Do, y a-t-il un ton ou un demi-ton ?', options: ['Un ton', 'Un demi-ton'], correctIndex: 1 },
-          { question: 'Une gamme majeure sonne plutôt...', options: ['Joyeuse', 'Triste', 'Neutre'], correctIndex: 0 },
-          { question: 'Une gamme mineure sonne plutôt...', options: ['Joyeuse', 'Triste', 'Neutre'], correctIndex: 1 },
-          { question: 'Un accord regroupe au minimum combien de notes ?', options: ['2', '3', '5'], correctIndex: 1 },
-          { question: 'Jouer des notes « en accord » signifie...', options: ['Les jouer toutes en même temps', 'Les jouer l’une après l’autre', 'Les jouer très vite'], correctIndex: 0 },
-        ],
       },
     },
   ],

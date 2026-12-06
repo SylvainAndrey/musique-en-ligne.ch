@@ -1,0 +1,22 @@
+<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg">
+  <rect width="300" height="400" fill="#3d2233"/>
+  <!-- ligne de percussion -->
+  <line x1="30" y1="195" x2="270" y2="195" stroke="#f3f0e8" stroke-width="2" opacity="0.9"/>
+  <!-- noire, deux croches liées, noire -->
+  <g fill="#f3f0e8">
+    <ellipse cx="62" cy="195" rx="13" ry="9.5" transform="rotate(-20 62 195)"/>
+    <ellipse cx="122" cy="195" rx="13" ry="9.5" transform="rotate(-20 122 195)"/>
+    <ellipse cx="172" cy="195" rx="13" ry="9.5" transform="rotate(-20 172 195)"/>
+    <ellipse cx="232" cy="195" rx="13" ry="9.5" transform="rotate(-20 232 195)"/>
+    <rect x="72" y="115" width="4" height="78"/>
+    <rect x="132" y="115" width="4" height="78"/>
+    <rect x="182" y="115" width="4" height="78"/>
+    <rect x="242" y="115" width="4" height="78"/>
+    <rect x="132" y="115" width="54" height="10"/>
+  </g>
+  <!-- claves -->
+  <g stroke="#c98a52" stroke-width="10" stroke-linecap="round">
+    <path d="M95,255 L175,215"/>
+    <path d="M150,270 L215,225"/>
+  </g>
+</svg>
