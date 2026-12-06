@@ -1,0 +1,22 @@
+<svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg">
+  <rect width="300" height="400" fill="#2b4433"/>
+  <!-- Cadenas -->
+  <path d="M105 185 V145 a45 45 0 0 1 90 0 V185" fill="none" stroke="#f3f0e8" stroke-width="14" stroke-linecap="round"/>
+  <rect x="80" y="180" width="140" height="120" rx="18" fill="#c98a52"/>
+  <rect x="80" y="180" width="140" height="120" rx="18" fill="none" stroke="#f3f0e8" stroke-width="4"/>
+  <!-- Trou de serrure en forme de note -->
+  <circle cx="142" cy="258" r="13" fill="#2b4433"/>
+  <rect x="149" y="204" width="7" height="56" fill="#2b4433"/>
+  <path d="M156 204 q22 8 18 30 q-4 -14 -18 -14 z" fill="#2b4433"/>
+  <!-- Clé et notes qui s'envolent -->
+  <g fill="#f3f0e8" font-family="Georgia, serif">
+    <text x="40" y="110" font-size="34" opacity="0.85">♪</text>
+    <text x="232" y="95" font-size="40" opacity="0.85">♫</text>
+    <text x="246" y="250" font-size="30" opacity="0.6">♩</text>
+    <text x="30" y="300" font-size="28" opacity="0.6">♬</text>
+  </g>
+  <g stroke="#e7c69b" stroke-width="7" stroke-linecap="round" fill="none">
+    <circle cx="150" cy="340" r="14"/>
+    <path d="M164 340 H222 M206 340 V352 M218 340 V350"/>
+  </g>
+</svg>
