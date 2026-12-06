@@ -18,7 +18,7 @@ const theme: ThemeContent = {
   interactive: true,
   intro:
     "Chaque classe a sa propre version de « C'est le vent » (Jean Naty-Boyer). Choisis le jeu de ta classe, puis ta voix, et touche la bonne lame au bon moment pour jouer le morceau en rythme.",
-  heroImage: '/images/themes/9h-jeux.svg',
+  heroImage: '/images/themes/9h-pratique-instrumentale.svg',
   hideExercisesHeading: true,
   sections: [],
   exercises: [
