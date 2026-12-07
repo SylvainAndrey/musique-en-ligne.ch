@@ -94,7 +94,7 @@
       <ol class="rank" id="endTop" style="width:100%;text-align:left"></ol>
       <p class="class-me" id="endClassMe"></p>
       <div class="actions" style="justify-content:center">
-        <a class="btn btn-ghost" href="../index.html">S'entraîner seul·e</a>
+        <a class="btn btn-ghost" id="endSolo" href="../index.html">S'entraîner seul·e</a>
       </div>
       <p class="muted" style="font-size:.88rem" id="endNote">Si l'enseignant·e relance une partie, tu y seras automatiquement. Les résultats ne sont pas enregistrés.</p>
     </div>
@@ -387,6 +387,7 @@ function renderEnd(s){
   $('#endText').textContent=`${me.score||0} points`+(me.rank===1?' · bravo, tu gagnes la partie !':me.rank&&me.rank<=3?' · sur le podium !':'');
     $('#endEyebrow').textContent='Cette partie';$('#endTopTitle').textContent='Les 10 meilleurs';$('#endClassMe').textContent='';
     $('#endTop').innerHTML=(s.top||[]).map(x=>`<li${x.name===me.name?' class="me"':''}><span class="pos">${x.rank}</span><span class="nm">${esc(x.name)}</span><span class="sc">${x.score}</span></li>`).join('');
+  {const c=s.cfg||{},page=MEL.siteSoloPage(c.game,c.variant);$('#endSolo').href=page||'../index.html'}
   $('#endNote').textContent='Si l\'enseignant·e relance une partie, tu y seras automatiquement. Les résultats ne sont pas enregistrés.';
   show('sEnd');
 }

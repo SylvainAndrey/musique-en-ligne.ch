@@ -456,6 +456,9 @@ function variantFigures(v){
   (MEL.VARIANTS[v]||MEL.VARIANTS['11h']).levels.forEach(id=>{if(!RL[id].pool.some(k=>MEL.CELLS[k].m==='t'))RL[id].pool.forEach(k=>ok.add(k))});
   return ok;
 }
+/* page du site musique-en-ligne.ch où se trouve la version individuelle d'un jeu du mode classe */
+MEL.SITE_SOLO={notes:'lecture-de-notes/',rythme:'developpement-auditif/dictee-rythmique/',tape:'rythme/'};
+MEL.siteSoloPage=(game,v)=>{v=v||MEL.variant;return MEL.SITE_SOLO[game]&&/^(9|10|11)h$/.test(v)?'/'+v+'/'+MEL.SITE_SOLO[game]:''};
 MEL.exAllowed=(p,v)=>{const ok=variantFigures(v||MEL.variant);return p.voices.flat().every(k=>ok.has(k))};
 /* exercices de la variante en cours */
 MEL.exercises=()=>MEL.BOOK.filter(p=>MEL.exAllowed(p));

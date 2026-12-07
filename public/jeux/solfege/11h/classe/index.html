@@ -170,7 +170,8 @@
     </div>
     <div class="actions" style="justify-content:center">
       <button class="btn btn-primary btn-lg" id="againBtn" type="button">Rejouer avec les mêmes élèves</button>
-      <button class="btn btn-ghost" id="newBtn" type="button">Nouvelle partie</button>
+      <button class="btn btn-ghost" id="newBtn" type="button">Nouvelle partie (choisir les réglages)</button>
+      <a class="btn btn-ghost" id="endSolo" href="../">S'entraîner seul·e</a>
     </div>
     <p class="hint" id="endNote" style="text-align:center">Les résultats ne sont pas enregistrés : ils seront effacés du serveur dans 3 minutes.</p>
   </section>
@@ -188,7 +189,9 @@
 (function(){
 "use strict";
 const {$,$$,esc}=MEL;
-const SS_KEY='mel-classe-hote';
+const ONLY=new URLSearchParams(location.search).get('jeu')||'';
+// une partie en cours par année et par jeu : changer de page de jeu ne reprend pas la partie d'un autre jeu
+const SS_KEY='mel-classe-hote-'+MEL.variant+'-'+(ONLY||'tous');
 const LETTERS=['A','B','C','D'];
 const KIND={notes:'Lecture de notes',rythme:'Dictée rythmique',tape:'Rythme à taper'};
 const H={code:null,key:null,cfg:null,s:null,lastKey:'',localEnd:0,localOpen:0,prevStep:null,autoT:null,busy:false,pollT:null,revealAsked:-1,joinUrl:'',joinShort:'',playersSig:''};
@@ -248,6 +251,9 @@ if(last){
     r.checked=true;syncForm();
     $('.choices').hidden=true;$('#soloLink').hidden=true;
     $('#setupTitle').textContent=KIND[only]+' · toute la classe';
+    // intégré dans une page du site : les liens « jeux de solfège » mènent à la version individuelle du même jeu
+    const page=MEL.siteSoloPage(only);
+    if(page)$$('a[href="../"]').forEach(a=>{a.href=page;a.target='_top'});
   }
 }
 
@@ -632,6 +638,11 @@ function revealTape(s){
 /* ---------- Fin ---------- */
 function renderEnd(s){
   show('scrEnd');clearTimeout(H.autoT);$('#againBtn').hidden=false;
+  // partie terminée : en revenant sur la page, on retrouve l'écran des réglages (et non ce podium)
+  try{sessionStorage.removeItem(SS_KEY)}catch(e){}
+  {const g=H.cfg&&H.cfg.game,page=MEL.siteSoloPage(g),a=$('#endSolo');
+   if(page&&ONLY){a.href=page;a.target='_top'}
+   else if(g){a.href='../?jeu='+({notes:'notes',rythme:'dictee',tape:'rythme'}[g]);a.removeAttribute('target')}}
   $('#endNote').textContent='Les résultats ne sont pas enregistrés : ils seront effacés du serveur dans 3 minutes.';
   const p=s.players||[];
   const order=[1,0,2];
@@ -645,7 +656,7 @@ function renderEnd(s){
     $('#finalRank').innerHTML=p.slice(0,10).map(x=>`<li><span class="pos">${x.rank}</span><span class="nm">${esc(x.name)}</span><span class="sc">${x.score}</span></li>`).join('')||'<li class="muted">Aucun élève</li>';
   }
 }
-$('#againBtn').addEventListener('click',async()=>{H.prevStep=null;await op('restart');H.lastKey='';H.playersSig=''});
+$('#againBtn').addEventListener('click',async()=>{H.prevStep=null;await op('restart');H.lastKey='';H.playersSig='';saveSession()});
 $('#newBtn').addEventListener('click',async()=>{if(H.code)await op('close');clearSession();show('scrSetup')});
 
 /* ---------- Reprise après rechargement de la page ---------- */
