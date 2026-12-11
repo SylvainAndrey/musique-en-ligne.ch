@@ -655,5 +655,20 @@ mel-exercise.is-done ~ .exo-card__badge {
 .esc__riddle { margin: 0.4rem 0 0.8rem; padding: 0.8rem 1.1rem; border-left: 3px solid var(--color-accent); background: var(--color-bg-sunken); font-style: italic; }
 .esc__riddle p { margin: 0.15rem 0; }
 .esc__closing { font-weight: 700; margin: 0 0 0.6rem; }
+.esc__prepare { display: block; margin-top: 1.4rem; }
+.esc__custom-note { margin: 1rem 0 0; font-size: 0.9rem; color: var(--color-success); font-weight: 600; }
+.esc__teacher { border: 1.5px dashed var(--color-border); border-radius: var(--radius-md); padding: 1rem 1.1rem; }
+.esc__teacher-field { display: block; margin: 0 0 1rem; }
+.esc__teacher-label { display: block; font-weight: 700; margin-bottom: 0.3rem; }
+.esc__teacher-text { width: 100%; padding: 0.6rem 0.7rem; font: inherit; font-size: 0.95rem; line-height: 1.45; border: 1.5px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-bg); color: var(--color-ink); resize: vertical; }
+.esc__teacher-field .esc__reset { margin-top: 0.3rem; }
+.esc__teacher-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.5rem 0 1rem; }
+.esc__share-done { font-weight: 600; color: var(--color-success); margin: 0 0 0.5rem; }
+.esc__share-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.8rem; }
+.esc__share-link { flex: 1; min-width: 200px; padding: 0.5rem 0.6rem; font: inherit; font-size: 0.8rem; border: 1.5px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-bg-sunken); color: var(--color-ink-soft); }
+.esc__qr { margin: 0 0 0.8rem; max-width: 440px; }
+.esc__qr svg { display: block; width: 100%; height: auto; background: #fff; }
+.esc__qr figcaption { font-size: 0.85rem; color: var(--color-ink-soft); margin-top: 0.3rem; }
+.esc__share-open { font-weight: 600; }
 .esc__reset { margin-top: 1rem; background: none; border: none; padding: 0; font-size: 0.8rem; color: var(--color-ink-faint); text-decoration: underline; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .esc__enigme.is-wrong { animation: none; } }

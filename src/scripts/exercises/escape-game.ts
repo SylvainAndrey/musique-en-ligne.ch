@@ -90,6 +90,73 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text?: s
   return node;
 }
 
+/* ------------------------------------------------------------------------------------------
+ * Indices de la dernière énigme adaptés par l'enseignant
+ * L'enveloppe finale peut être cachée à un autre endroit selon la salle : l'enseignant réécrit
+ * les indices de chaque groupe avant la partie. Comme le site n'a pas de serveur, les indices
+ * voyagent dans un lien (« #indices=… ») que les groupes ouvrent ou scannent (code QR) ; ils sont
+ * ensuite gardés dans le navigateur. Les mots de passe finaux, eux, ne changent pas.
+ * ---------------------------------------------------------------------------------------- */
+type Clues = Record<string, string[]>;
+const HASH_KEY = 'indices';
+
+function cluesKey(data: EscapeData) {
+  return `mel_escape_${data.id}_indices`;
+}
+function loadClues(data: EscapeData): Clues | null {
+  try {
+    const raw = localStorage.getItem(cluesKey(data));
+    return raw ? (JSON.parse(raw) as Clues) : null;
+  } catch {
+    return null;
+  }
+}
+function saveClues(data: EscapeData, clues: Clues | null) {
+  try {
+    if (clues) localStorage.setItem(cluesKey(data), JSON.stringify(clues));
+    else localStorage.removeItem(cluesKey(data));
+  } catch {
+    /* navigation privée : les indices ne sont gardés que le temps de la page */
+  }
+}
+
+function toBase64Url(bytes: Uint8Array): string {
+  let bin = '';
+  bytes.forEach((b) => (bin += String.fromCharCode(b)));
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function fromBase64Url(text: string): Uint8Array {
+  const bin = atob(text.replace(/-/g, '+').replace(/_/g, '/'));
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+}
+async function pipe(bytes: Uint8Array, stream: CompressionStream | DecompressionStream): Promise<Uint8Array> {
+  const out = new Blob([bytes]).stream().pipeThrough(stream);
+  return new Uint8Array(await new Response(out).arrayBuffer());
+}
+/** « z… » = JSON compressé (liens plus courts, code QR plus lisible) ; « j… » = JSON brut (navigateurs anciens). */
+async function encodeClues(clues: Clues): Promise<string> {
+  const json = new TextEncoder().encode(JSON.stringify(clues));
+  if (typeof CompressionStream !== 'undefined') {
+    return 'z' + toBase64Url(await pipe(json, new CompressionStream('deflate-raw')));
+  }
+  return 'j' + toBase64Url(json);
+}
+async function decodeClues(text: string): Promise<Clues | null> {
+  try {
+    let bytes = fromBase64Url(text.slice(1));
+    if (text[0] === 'z') bytes = await pipe(bytes, new DecompressionStream('deflate-raw'));
+    const parsed = JSON.parse(new TextDecoder().decode(bytes));
+    if (!parsed || typeof parsed !== 'object') return null;
+    const clean: Clues = {};
+    for (const [k, v] of Object.entries(parsed)) {
+      if (Array.isArray(v)) clean[k] = v.map((line) => String(line)).slice(0, 20);
+    }
+    return clean;
+  } catch {
+    return null;
+  }
+}
+
 export const renderEscapeGame: EngineRenderer = (container, rawData, ctx) => {
   const data = rawData as unknown as EscapeData;
   const wrap = document.createElement('div');
@@ -97,6 +164,13 @@ export const renderEscapeGame: EngineRenderer = (container, rawData, ctx) => {
   container.appendChild(wrap);
 
   let group = 0;
+  /** Énigme dont les indices dépendent du groupe (la dernière enveloppe), si le jeu en a une. */
+  const clueEnigme = data.enigmes.find((e) => e.textByGroup);
+  let customClues: Clues | null = clueEnigme ? loadClues(data) : null;
+
+  function cluesFor(g: number): string[] | undefined {
+    return customClues?.[String(g)] ?? clueEnigme?.textByGroup?.[String(g)];
+  }
 
   /** Contenu de la fiche de l'énigme (consigne, image, questions, indices du groupe). */
   function renderContent(e: Enigme): HTMLElement | null {
@@ -154,7 +228,7 @@ export const renderEscapeGame: EngineRenderer = (container, rawData, ctx) => {
       }
       box.appendChild(list);
     }
-    const lines = e.textByGroup?.[String(group)];
+    const lines = e.textByGroup ? cluesFor(group) : undefined;
     if (lines) {
       const quote = el('blockquote', 'esc__riddle');
       lines.forEach((line) => quote.appendChild(el('p', '', line)));
@@ -186,6 +260,135 @@ export const renderEscapeGame: EngineRenderer = (container, rawData, ctx) => {
       row.appendChild(btn);
     }
     wrap.append(intro, row);
+    if (clueEnigme) {
+      if (customClues) {
+        wrap.appendChild(el('p', 'esc__custom-note', `✔ Les indices de la dernière énigme ont été adaptés par l’enseignant pour cette partie.`));
+      }
+      const prep = el('button', 'esc__reset esc__prepare', '⚙️ Préparer la partie (enseignant) : adapter les indices de la dernière enveloppe');
+      prep.type = 'button';
+      prep.addEventListener('click', teacherPanel);
+      wrap.appendChild(prep);
+    }
+  }
+
+  /** Espace enseignant : réécrire les indices de la dernière énigme pour chaque groupe, puis partager la partie. */
+  function teacherPanel() {
+    if (!clueEnigme) return;
+    const e = clueEnigme;
+    wrap.replaceChildren();
+    const panel = el('div', 'esc__teacher');
+    panel.appendChild(el('h4', 'esc__title', `⚙️ Préparer la partie — Énigme ${e.number} : ${e.title}`));
+    panel.appendChild(
+      el(
+        'p',
+        'esc__help',
+        "Avant de commencer, adaptez les indices qui mènent à la dernière enveloppe selon l’endroit où vous l’avez cachée dans votre salle. Une ligne = une ligne affichée aux élèves. Le mot de passe final de chaque groupe ne change pas : c’est toujours celui de son enveloppe.",
+      ),
+    );
+    const areas: HTMLTextAreaElement[] = [];
+    for (let g = 1; g <= data.groups; g++) {
+      const field = el('label', 'esc__teacher-field');
+      field.appendChild(el('span', 'esc__teacher-label', `Groupe ${g}`));
+      const ta = el('textarea', 'esc__teacher-text');
+      ta.rows = Math.max(4, (cluesFor(g)?.length ?? 3) + 1);
+      ta.value = (cluesFor(g) ?? []).join('\n');
+      ta.dataset.group = String(g);
+      const orig = el('button', 'esc__reset', 'Remettre le texte d’origine');
+      orig.type = 'button';
+      orig.addEventListener('click', () => {
+        ta.value = (e.textByGroup?.[String(g)] ?? []).join('\n');
+      });
+      field.append(ta, orig);
+      areas.push(ta);
+      panel.appendChild(field);
+    }
+
+    const actions = el('div', 'esc__teacher-actions');
+    const save = el('button', 'btn btn-primary', 'Enregistrer et créer le lien de la partie');
+    save.type = 'button';
+    const back = el('button', 'btn btn-ghost', 'Retour au choix des groupes');
+    back.type = 'button';
+    back.addEventListener('click', chooseGroup);
+    actions.append(save, back);
+    panel.appendChild(actions);
+    const result = el('div', 'esc__share');
+    panel.appendChild(result);
+    wrap.appendChild(panel);
+
+    save.addEventListener('click', async () => {
+      const clues: Clues = {};
+      let changed = false;
+      for (const ta of areas) {
+        const g = ta.dataset.group!;
+        const lines = ta.value.split('\n').map((l) => l.trim()).filter(Boolean);
+        const original = e.textByGroup?.[g] ?? [];
+        // Vide ou identique au texte d'origine : rien à transmettre (le texte d'origine s'applique).
+        if (!lines.length || lines.join('\n') === original.join('\n')) continue;
+        changed = true;
+        clues[g] = lines;
+      }
+      customClues = changed ? clues : null;
+      saveClues(data, customClues);
+      const code = customClues ? await encodeClues(customClues) : 'origine';
+      const link = `${location.origin}${location.pathname}#${HASH_KEY}=${code}`;
+      await showShare(result, link, !!customClues);
+    });
+  }
+
+  async function showShare(box: HTMLElement, link: string, custom: boolean) {
+    box.replaceChildren();
+    box.appendChild(
+      el(
+        'p',
+        'esc__share-done',
+        custom
+          ? '✔ Indices enregistrés sur cet appareil. Pour les autres appareils, ouvrez ou scannez ce lien :'
+          : '✔ Indices d’origine rétablis sur cet appareil. Pour les autres appareils, ouvrez ou scannez ce lien :',
+      ),
+    );
+    const row = el('div', 'esc__share-row');
+    const input = el('input', 'esc__share-link');
+    input.readOnly = true;
+    input.value = link;
+    input.addEventListener('focus', () => input.select());
+    const copy = el('button', 'btn btn-ghost', 'Copier le lien');
+    copy.type = 'button';
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(link);
+        copy.textContent = 'Lien copié ✔';
+      } catch {
+        input.select();
+        copy.textContent = 'Copiez avec Ctrl/Cmd + C';
+      }
+    });
+    row.append(input, copy);
+    box.appendChild(row);
+    try {
+      const { default: qrcode } = await import('qrcode-generator');
+      let qr;
+      for (const level of ['M', 'L'] as const) {
+        try {
+          qr = qrcode(0, level);
+          qr.addData(link);
+          qr.make();
+          break;
+        } catch {
+          qr = undefined;
+        }
+      }
+      if (qr) {
+        const fig = el('figure', 'esc__qr');
+        fig.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 4, scalable: true });
+        fig.appendChild(el('figcaption', '', 'Projetez ce code QR : chaque groupe le scanne pour ouvrir la partie avec ces indices.'));
+        box.appendChild(fig);
+      }
+    } catch {
+      /* code QR indisponible : le lien suffit */
+    }
+    const open = el('a', 'esc__share-open', 'Ouvrir la partie avec ces indices →');
+    open.href = link;
+    box.appendChild(open);
   }
 
   function render() {
@@ -309,5 +512,18 @@ export const renderEscapeGame: EngineRenderer = (container, rawData, ctx) => {
     wrap.appendChild(reset);
   }
 
+  // Partie ouverte avec un lien de l'enseignant : on garde ses indices, puis on nettoie l'adresse.
+  // (Aussi quand le lien est ouvert dans un onglet où la page est déjà affichée : seul le « # » change.)
+  async function applyLink() {
+    const fromLink = new URLSearchParams(location.hash.slice(1)).get(HASH_KEY);
+    if (!clueEnigme || !fromLink) return;
+    customClues = fromLink === 'origine' ? null : (await decodeClues(fromLink)) ?? customClues;
+    saveClues(data, customClues);
+    history.replaceState(null, '', location.pathname + location.search);
+    chooseGroup();
+  }
+  window.addEventListener('hashchange', applyLink);
+
   chooseGroup();
+  applyLink();
 };
