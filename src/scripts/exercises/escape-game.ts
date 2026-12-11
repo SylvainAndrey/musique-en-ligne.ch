@@ -120,6 +120,28 @@ function saveClues(data: EscapeData, clues: Clues | null) {
   }
 }
 
+/** Partie lancée par un lien de l'enseignant : l'appareil est alors verrouillé (pas de réglages). */
+function gameKey(data: EscapeData) {
+  return `mel_escape_${data.id}_partie`;
+}
+function teacherKey(data: EscapeData) {
+  return `mel_escape_${data.id}_enseignant`;
+}
+function readItem(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+function writeItem(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* navigation privée */
+  }
+}
+
 function toBase64Url(bytes: Uint8Array): string {
   let bin = '';
   bytes.forEach((b) => (bin += String.fromCharCode(b)));
@@ -167,6 +189,13 @@ export const renderEscapeGame: EngineRenderer = (container, rawData, ctx) => {
   /** Énigme dont les indices dépendent du groupe (la dernière enveloppe), si le jeu en a une. */
   const clueEnigme = data.enigmes.find((e) => e.textByGroup);
   let customClues: Clues | null = clueEnigme ? loadClues(data) : null;
+
+  /** Appareil d'élève ouvert avec le lien de la partie : réglages et remise à zéro masqués. */
+  function isLocked(): boolean {
+    return !!readItem(gameKey(data)) && !readItem(teacherKey(data));
+  }
+  /** Énigme dont le code est donné par l'enseignant (la mélodie), pour le mode d'emploi. */
+  const teacherCodeEnigme = data.enigmes.find((e) => /enseignant/i.test(e.prompt));
 
   function cluesFor(g: number): string[] | undefined {
     return customClues?.[String(g)] ?? clueEnigme?.textByGroup?.[String(g)];
@@ -260,15 +289,38 @@ export const renderEscapeGame: EngineRenderer = (container, rawData, ctx) => {
       row.appendChild(btn);
     }
     wrap.append(intro, row);
-    if (clueEnigme) {
-      if (customClues) {
-        wrap.appendChild(el('p', 'esc__custom-note', `✔ Les indices de la dernière énigme ont été adaptés par l’enseignant pour cette partie.`));
-      }
-      const prep = el('button', 'esc__reset esc__prepare', '⚙️ Préparer la partie (enseignant) : adapter les indices de la dernière enveloppe');
-      prep.type = 'button';
-      prep.addEventListener('click', teacherPanel);
-      wrap.appendChild(prep);
+    if (!clueEnigme) return;
+    if (isLocked()) {
+      wrap.appendChild(el('p', 'esc__custom-note', '🔒 Partie lancée par l’enseignant : les réglages ne peuvent plus être modifiés sur cet appareil.'));
+      return;
     }
+    if (customClues) {
+      wrap.appendChild(el('p', 'esc__custom-note', `✔ Les indices de la dernière énigme ont été adaptés par l’enseignant pour cette partie.`));
+    }
+    wrap.appendChild(guide());
+    const prep = el('button', 'esc__reset esc__prepare', '⚙️ Préparer la partie (enseignant) : adapter les indices de la dernière enveloppe');
+    prep.type = 'button';
+    prep.addEventListener('click', teacherPanel);
+    wrap.appendChild(prep);
+  }
+
+  /** Mode d'emploi pour l'enseignant (masqué sur les tablettes verrouillées). */
+  function guide(): HTMLElement {
+    const box = el('details', 'esc__guide');
+    const last = clueEnigme!.number;
+    const melody = teacherCodeEnigme
+      ? `<li><strong>Pendant la partie</strong> — Chaque groupe choisit son numéro et entre ses réponses : une bonne réponse débloque l’énigme suivante. Pour l’énigme ${teacherCodeEnigme.number} (${teacherCodeEnigme.title.toLowerCase()}), c’est vous qui donnez le code au groupe quand il a réussi (voir votre dossier de réponses).</li>`
+      : `<li><strong>Pendant la partie</strong> — Chaque groupe choisit son numéro et entre ses réponses : une bonne réponse débloque l’énigme suivante.</li>`;
+    box.innerHTML = `<summary>📖 Mode d’emploi pour l’enseignant</summary>
+      <ol>
+        <li><strong>Avant la séance</strong> — Cachez dans la salle l’enveloppe finale de chaque groupe (elle contient son mot de passe final), puis ouvrez cette page sur votre ordinateur.</li>
+        <li><strong>Régler la partie</strong> — Cliquez sur « Préparer la partie (enseignant) » ci-dessous et adaptez, groupe par groupe, les indices de la dernière énigme (énigme ${last}) à vos cachettes. Un texte laissé tel quel garde les indices d’origine. Cliquez ensuite sur « Enregistrer et créer le lien de la partie ».</li>
+        <li><strong>Ouvrir la partie sur les tablettes</strong> — Projetez le code QR (ou envoyez le lien). Chaque groupe le scanne avec sa tablette : la partie s’ouvre avec vos indices et la tablette est verrouillée, les élèves ne peuvent plus modifier les réglages ni effacer la progression.</li>
+        ${melody}
+        <li><strong>Fin de la partie</strong> — Le mot de passe trouvé dans l’enveloppe mène le groupe à la page de félicitations.</li>
+        <li><strong>Nouvelle classe ou autre salle</strong> — Recréez un lien depuis votre ordinateur et faites-le scanner : les tablettes repartent de zéro avec les nouveaux indices.</li>
+      </ol>`;
+    return box;
   }
 
   /** Espace enseignant : réécrire les indices de la dernière énigme pour chaque groupe, puis partager la partie. */
@@ -329,8 +381,12 @@ export const renderEscapeGame: EngineRenderer = (container, rawData, ctx) => {
       }
       customClues = changed ? clues : null;
       saveClues(data, customClues);
+      writeItem(teacherKey(data), '1'); // cet appareil est celui de l'enseignant : jamais verrouillé
       const code = customClues ? await encodeClues(customClues) : 'origine';
-      const link = `${location.origin}${location.pathname}#${HASH_KEY}=${code}`;
+      // Identifiant de partie : un nouveau lien fait repartir les tablettes de zéro.
+      const partie = Date.now().toString(36);
+      writeItem(gameKey(data), partie);
+      const link = `${location.origin}${location.pathname}#${HASH_KEY}=${code}&partie=${partie}`;
       await showShare(result, link, !!customClues);
     });
   }
@@ -500,6 +556,7 @@ export const renderEscapeGame: EngineRenderer = (container, rawData, ctx) => {
       wrap.appendChild(done);
     }
 
+    if (isLocked()) return; // tablette d'élève : pas de remise à zéro
     const reset = document.createElement('button');
     reset.type = 'button';
     reset.className = 'esc__reset';
@@ -515,10 +572,18 @@ export const renderEscapeGame: EngineRenderer = (container, rawData, ctx) => {
   // Partie ouverte avec un lien de l'enseignant : on garde ses indices, puis on nettoie l'adresse.
   // (Aussi quand le lien est ouvert dans un onglet où la page est déjà affichée : seul le « # » change.)
   async function applyLink() {
-    const fromLink = new URLSearchParams(location.hash.slice(1)).get(HASH_KEY);
+    const params = new URLSearchParams(location.hash.slice(1));
+    const fromLink = params.get(HASH_KEY);
     if (!clueEnigme || !fromLink) return;
     customClues = fromLink === 'origine' ? null : (await decodeClues(fromLink)) ?? customClues;
     saveClues(data, customClues);
+    const partie = params.get('partie');
+    if (partie && partie !== readItem(gameKey(data))) {
+      // Nouvelle partie : la progression de tous les groupes repart de zéro sur cet appareil.
+      for (let g = 1; g <= data.groups; g++) saveProgress(data, g, 0);
+      writeItem(gameKey(data), partie);
+    }
+    if (!partie && !readItem(gameKey(data))) writeItem(gameKey(data), 'lien'); // ancien lien sans identifiant : verrouille aussi
     history.replaceState(null, '', location.pathname + location.search);
     chooseGroup();
   }
