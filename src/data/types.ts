@@ -44,6 +44,8 @@ export interface ExerciseDef {
   data?: Record<string, unknown>;
   /** Paragraphes d'explication (leçon) affichés avant la consigne. */
   lesson?: string[];
+  /** Mode d'emploi pour l'enseignant, affiché dans un encadré dépliable au-dessus de l'exercice. */
+  teacherGuide?: { title: string; text: string }[];
   /** Images d'aide (partition, schéma…) affichées sous la consigne, avant l'exercice. */
   images?: { src: string; alt: string; caption?: string }[];
 }

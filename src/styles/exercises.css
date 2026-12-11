@@ -47,6 +47,10 @@ mel-exercise.is-done ~ .exo-card__badge {
   color: var(--color-success);
 }
 
+.exo-card__guide { margin: 0 0 1rem; border: 1.5px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg-raised); padding: 0.7rem 1rem; }
+.exo-card__guide summary { cursor: pointer; font-weight: 700; }
+.exo-card__guide ol { margin: 0.8rem 0 0.2rem; padding-left: 1.3rem; display: grid; gap: 0.55rem; font-size: 0.93rem; color: var(--color-ink-soft); }
+.exo-card__guide strong { color: var(--color-ink); }
 .exo-card__lesson {
   border-left: 3px solid var(--color-accent);
   background: var(--color-bg-sunken);

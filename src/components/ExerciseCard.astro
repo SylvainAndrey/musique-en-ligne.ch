@@ -16,6 +16,16 @@ const num = String(exercise.number).padStart(2, '0');
     <h3 class="exo-card__title">{hideTitle ? `Exercice ${exercise.number}` : exercise.title}</h3>
     <span class="exo-card__badge">{isPlaceholder ? 'Bientôt interactif' : 'Interactif'}</span>
   </div>
+  {exercise.teacherGuide && (
+    <details class="exo-card__guide">
+      <summary>📖 Mode d’emploi pour l’enseignant</summary>
+      <ol>
+        {exercise.teacherGuide.map((step) => (
+          <li><strong>{step.title}</strong> — {step.text}</li>
+        ))}
+      </ol>
+    </details>
+  )}
   {exercise.lesson && (
     <div class="exo-card__lesson">
       {exercise.lesson.map((para) => <p>{para}</p>)}
