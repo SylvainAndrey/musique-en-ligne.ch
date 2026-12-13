@@ -29,7 +29,7 @@ const theme: ThemeContent = {
       title: 'Compétition de dictées rythmiques',
       instructions:
         "Réservé à l'enseignant·e : indique la classe et le code enseignant, puis crée la partie et projette-la au tableau. Les élèves rejoignent avec le QR code ou sur musique-en-ligne.ch/jouer, avec leur prénom. Aucun résultat n'est enregistré.",
-      teacherGuide: guideCompetitionDicteeRythmique,
+      teacherGuide: guideCompetitionDicteeRythmique('9H'),
       engine: 'iframe-game',
       data: {
         src: '/jeux/solfege/9h/classe/index.html?jeu=rythme',

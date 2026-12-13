@@ -7,10 +7,12 @@ const prepare: Step = {
   title: 'Avant la séance',
   text: "Ouvrez cette page sur l'ordinateur relié au projecteur, puis cliquez sur « Ouvrir le jeu en grand ↗ » (ou « Plein écran ») pour que toute la classe voie bien le tableau. Les élèves ont besoin d'un iPad ou d'un téléphone connecté à Internet, sans compte ni application.",
 };
-const classe: Step = {
+/** L'exemple de nom de classe suit le degré de la page (« 9H A », « 10H A », « 11H A »). */
+type Degre = '9H' | '10H' | '11H';
+const classe = (degre: Degre): Step => ({
   title: 'Indiquer la classe',
-  text: "Écrivez le nom de la classe (par exemple « 9H A »). Si l'accès est protégé, le code enseignant est demandé la première fois, puis retenu sur cet ordinateur.",
-};
+  text: `Écrivez le nom de la classe (par exemple « ${degre} A »). Si l'accès est protégé, le code enseignant est demandé la première fois, puis retenu sur cet ordinateur.`,
+});
 const create: Step = {
   title: 'Créer la partie',
   text: "Cliquez sur « Créer la partie » : un code QR et un code à 4 chiffres s'affichent au tableau.",
@@ -28,9 +30,9 @@ const tip: Step = {
   text: "« Enchaîner automatiquement les questions » passe à la question suivante 8 secondes après chaque réponse : pratique pour circuler dans la classe. Si le tableau est peu visible, cochez l'option qui affiche aussi la question sur les appareils des élèves.",
 };
 
-export const guideCompetitionRythmique: Step[] = [
+export const guideCompetitionRythmique = (degre: Degre): Step[] => [
   prepare,
-  classe,
+  classe(degre),
   {
     title: 'Choisir les réglages',
     text: "Rythmes créés au hasard ou tirés d'un exercice, niveau, longueur (1 à 4 mesures), tempo et nombre de questions. Cochez « Métronome pendant que les élèves jouent » pour les guider, ou décochez-le pour ne garder que le décompte.",
@@ -45,9 +47,9 @@ export const guideCompetitionRythmique: Step[] = [
   { title: 'Astuce', text: "« Enchaîner automatiquement les questions » passe au rythme suivant 8 secondes après chaque réponse : pratique pour circuler dans la classe." },
 ];
 
-export const guideCompetitionDicteeRythmique: Step[] = [
+export const guideCompetitionDicteeRythmique = (degre: Degre): Step[] => [
   prepare,
-  classe,
+  classe(degre),
   {
     title: 'Choisir les réglages',
     text: "Rythmes créés au hasard ou tirés d'un exercice, niveau, tempo, nombre de questions et temps pour répondre (de 5 à 20 secondes).",
@@ -62,9 +64,9 @@ export const guideCompetitionDicteeRythmique: Step[] = [
   tip,
 ];
 
-export const guideCompetitionLectureDeNotes: Step[] = [
+export const guideCompetitionLectureDeNotes = (degre: Degre): Step[] => [
   prepare,
-  classe,
+  classe(degre),
   {
     title: 'Choisir les réglages',
     text: "Clé (sol, fa ou les deux mélangées), niveau (de 1, une note dans la portée, à 6, deux mesures de 8 notes), nombre de questions et temps pour répondre (de 5 à 20 secondes).",
