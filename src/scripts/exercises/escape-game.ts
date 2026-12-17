@@ -1,3 +1,4 @@
+import { deflateSync, inflateSync } from 'fflate';
 import type { EngineRenderer } from './types';
 
 /**
@@ -151,22 +152,19 @@ function fromBase64Url(text: string): Uint8Array {
   const bin = atob(text.replace(/-/g, '+').replace(/_/g, '/'));
   return Uint8Array.from(bin, (c) => c.charCodeAt(0));
 }
-async function pipe(bytes: Uint8Array, stream: CompressionStream | DecompressionStream): Promise<Uint8Array> {
-  const out = new Blob([bytes]).stream().pipeThrough(stream);
-  return new Uint8Array(await new Response(out).arrayBuffer());
-}
-/** « z… » = JSON compressé (liens plus courts, code QR plus lisible) ; « j… » = JSON brut (navigateurs anciens). */
+/**
+ * « z… » = JSON compressé (deflate brut : liens plus courts, code QR plus lisible) ; « j… » = JSON brut.
+ * La compression passe par fflate plutôt que par CompressionStream, absent des anciens iPad (iOS < 16.4) :
+ * ainsi un lien créé sur n'importe quel appareil s'ouvre aussi sur les tablettes non mises à jour.
+ */
 async function encodeClues(clues: Clues): Promise<string> {
   const json = new TextEncoder().encode(JSON.stringify(clues));
-  if (typeof CompressionStream !== 'undefined') {
-    return 'z' + toBase64Url(await pipe(json, new CompressionStream('deflate-raw')));
-  }
-  return 'j' + toBase64Url(json);
+  return 'z' + toBase64Url(deflateSync(json, { level: 9 }));
 }
 async function decodeClues(text: string): Promise<Clues | null> {
   try {
     let bytes = fromBase64Url(text.slice(1));
-    if (text[0] === 'z') bytes = await pipe(bytes, new DecompressionStream('deflate-raw'));
+    if (text[0] === 'z') bytes = inflateSync(bytes);
     const parsed = JSON.parse(new TextDecoder().decode(bytes));
     if (!parsed || typeof parsed !== 'object') return null;
     const clean: Clues = {};
