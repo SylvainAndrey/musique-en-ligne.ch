@@ -98,9 +98,10 @@ MEL.audio=function(){
 function unlock(){
   const c=MEL.audio();if(!c)return;
   const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0);
-  window.removeEventListener('pointerdown',unlock,true);window.removeEventListener('keydown',unlock,true);
+  window.removeEventListener('pointerdown',unlock,true);window.removeEventListener('touchend',unlock,true);window.removeEventListener('keydown',unlock,true);
 }
-window.addEventListener('pointerdown',unlock,true);window.addEventListener('keydown',unlock,true);
+/* touchend : iPad anciens (iOS < 13), sans événements « pointer » */
+window.addEventListener('pointerdown',unlock,true);window.addEventListener('touchend',unlock,true);window.addEventListener('keydown',unlock,true);
 
 function env(g,t,peak,dur){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+0.004);g.gain.exponentialRampToValueAtTime(0.0001,t+dur)}
 MEL.click=function(t,accent){

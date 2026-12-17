@@ -458,7 +458,7 @@ $('#rNext').addEventListener('click',()=>{
 $('#rEx').addEventListener('change',()=>{R.streak=0;newPattern();$('#rMsg').className='msg';$('#rMsg').textContent=rIntro()});
 $('#rSrc').addEventListener('change',e=>{R.src=e.target.value;R.streak=0;newPattern();$('#rMsg').className='msg';$('#rMsg').textContent=rIntro()});
 $('#rVoice').addEventListener('change',()=>{switchVoice();rUpdateStats();$('#rMsg').className='msg';$('#rMsg').textContent=rIntro()});
-$('#rTap').addEventListener('pointerdown',e=>{e.preventDefault();tap()});
+$('#rTap').addEventListener(window.PointerEvent?'pointerdown':'touchstart',e=>{e.preventDefault();tap()});
 $('#rLevel').addEventListener('change',e=>{R.level=+e.target.value;R.streak=0;rUpdateStats();newPattern()});
 $('#rBars').addEventListener('change',e=>{R.bars=+e.target.value;R.streak=0;rUpdateStats();newPattern()});
 $('#rTempo').addEventListener('input',e=>{R.tempo=+e.target.value;$('#rTempoVal').textContent=R.tempo});

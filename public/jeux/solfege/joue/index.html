@@ -276,7 +276,7 @@ function renderTape(s){
     <span class="p-padsub">Tape ici avec un doigt, n'importe où dans le cadre</span></button>`;
   show('sQuestion');
   const pad=$('#pad');
-  pad.addEventListener('pointerdown',e=>{
+  pad.addEventListener(window.PointerEvent?'pointerdown':'touchstart',e=>{ // touchstart : iPad anciens (iOS < 13)
     e.preventDefault();
     const ac=MEL.audio();if(ac)MEL.clave(ac.currentTime);
     if(P.sent||P.tapeQi!==P.s.qi)return;

@@ -452,9 +452,11 @@
   }
   const marimbaBuffers = {};
   MARIMBA_NOTES.forEach(midi => {
-    actx.decodeAudioData(b64ToArrayBuffer(MARIMBA_B64[midi]))
-      .then(audioBuf => { marimbaBuffers[midi] = audioBuf; })
-      .catch(err => console.warn('échantillon marimba illisible', midi, err));
+    // Forme « rappel » (et non .then) : sur les iPad anciens (iOS < 14.1), decodeAudioData
+    // ne renvoie pas de promesse et .then faisait planter tout le jeu (« Chargement… » sans fin).
+    actx.decodeAudioData(b64ToArrayBuffer(MARIMBA_B64[midi]),
+      function(audioBuf){ marimbaBuffers[midi] = audioBuf; },
+      function(err){ console.warn('échantillon marimba illisible', midi, err); });
   });
   function playMarimbaSample(midi, velocity){
     if(!actx) return;
@@ -904,6 +906,8 @@
     }
   }
   els.cv.addEventListener('pointerdown', handlePointer, {passive:false});
+  // iPad anciens (iOS < 13) : pas d'événements « pointer », on écoute directement le toucher.
+  if(!window.PointerEvent) els.cv.addEventListener('touchstart', handlePointer, {passive:false});
 
   function tapBar(idx){
     const g = game;
